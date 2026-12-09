@@ -1,219 +1,241 @@
 /**
- * face/face.js — behaviour for the bot face.
+ * face/face.js — brings the bot's avatar to life.
  *
- * One requestAnimationFrame loop drives everything. Each animated property is a
- * number that eases toward a target (exponential damping for tracking, springs
- * for bouncy reactions), so transitions between states are always smooth.
+ * The body outline is the traced avatar (shape.js). Every frame the outline
+ * points are offset along their outward normals (jelly breathing + per-lobe
+ * wobble) and turned back into a smooth closed Catmull-Rom path.
  *
- * Expression priority (highest wins):
- *   surprised (click)  >  dizzy (fast cursor)  >  happy (cursor near face)
- *   >  forced mood (keys 1/2/3)  >  sleepy (long idle)  >  wander (idle)
- *   >  tracking the cursor
+ * Everything that moves is driven by the shared spring solver
+ * (shared/motion.js) inside one requestAnimationFrame loop:
+ *   - eyes: both capsules glide together toward the cursor (tilt preserved)
+ *   - body: subtle lean / rotation toward the cursor
+ *   - blink: capsules squash along their short axis into thin tilted lines
+ *   - click: squash-and-stretch bounce
+ *   - hover: eyes widen slightly
+ *   - fast cursor: jiggle
+ *   - long idle: sleepy short dashes; any movement wakes it up
  */
 
-import { Spring, clamp, damp, lerp, rand, smoothstep, watchReducedMotion } from "../shared/motion.js";
+import { Spring, Spring2, spring, clamp, lerp, rand, damp, watchReducedMotion } from "../shared/motion.js";
+import { OUTLINE, CENTER, EYES } from "./shape.js";
 
-/* ------------------------------------------------------------------ */
-/* Tunables                                                            */
-/* ------------------------------------------------------------------ */
+const SVG_NS = "http://www.w3.org/2000/svg";
+
 const CFG = {
-  pupilRangeX: 15, // max pupil travel inside the eye (SVG units)
-  pupilRangeY: 24,
-  lookDistance: 260, // cursor distance (SVG units) at which the gaze saturates
-  headTiltDeg: 5,
-  headShift: 7,
-  idleWanderAfter: 3.5, // seconds without input → eyes start looking around
-  idleSleepAfter: 11, // seconds without input → sleepy
-  nearRadius: 1.25, // "near the face" = within 1.25 × head radius
-  dizzySpeed: 2600, // cursor speed (px/s) that triggers dizziness
-  dizzyHold: 1.6, // seconds dizziness lasts after the last fast move
-  surprisedHold: 1.1,
-};
-
-const THEMES = ["mono", "aurora", "ember"];
-const MOODS = ["auto", "happy", "sleepy"];
-
-/* ------------------------------------------------------------------ */
-/* DOM                                                                 */
-/* ------------------------------------------------------------------ */
-const svg = document.getElementById("bot");
-const el = {
-  head: document.getElementById("head"),
-  shadow: document.getElementById("shadow"),
-  eyeL: document.getElementById("eyeL"),
-  eyeR: document.getElementById("eyeR"),
-  pupilL: document.getElementById("pupilL"),
-  pupilR: document.getElementById("pupilR"),
-  lidWinL: document.getElementById("lidWinRectL"),
-  lidWinR: document.getElementById("lidWinRectR"),
-  closedLines: [...document.querySelectorAll(".closed-line")],
-  pupilNormal: [...document.querySelectorAll(".pupil-normal")],
-  spirals: [...document.querySelectorAll(".pupil-spiral")],
-  happyL: document.querySelector("#eyeL .happy-eye"),
-  happyR: document.querySelector("#eyeR .happy-eye"),
-  shapeL: document.querySelector("#eyeL .eye-shape"),
-  shapeR: document.querySelector("#eyeR .eye-shape"),
-  smile: document.getElementById("mouthSmile"),
-  mouthO: document.getElementById("mouthO"),
-  zzz: document.getElementById("zzz"),
-  zs: [...document.querySelectorAll("#zzz .z")],
-  hint: document.getElementById("hint"),
+  eyeTravel: 34, // max eye offset inside the blob (avatar units)
+  lookDistance: 420, // cursor distance at which the gaze saturates
+  leanShift: 9, // body translation toward cursor
+  leanDeg: 4.5, // body rotation toward cursor
+  idleWanderAfter: 4,
+  idleSleepAfter: 12,
+  hoverRadius: 1.05, // × body radius
+  jiggleSpeed: 2400, // px/s
+  jiggleHold: 1.2,
+  breathPeriod: 3.6,
 };
 
 let reduced = watchReducedMotion((v) => (reduced = v));
 
 /* ------------------------------------------------------------------ */
+/* Geometry: outline points, outward normals, angles around the centre  */
+/* ------------------------------------------------------------------ */
+const N = OUTLINE.length;
+const base = OUTLINE.map(([x, y]) => ({ x, y }));
+const cx = CENTER[0];
+const cy = CENTER[1];
+
+// Signed area → orientation (screen coords, y down)
+let area = 0;
+for (let i = 0; i < N; i++) {
+  const a = base[i];
+  const b = base[(i + 1) % N];
+  area += a.x * b.y - b.x * a.y;
+}
+const orient = Math.sign(area); // -1 for clockwise in y-down? tested visually
+
+const normals = base.map((p, i) => {
+  const prev = base[(i - 1 + N) % N];
+  const next = base[(i + 1) % N];
+  const tx = next.x - prev.x;
+  const ty = next.y - prev.y;
+  const len = Math.hypot(tx, ty) || 1;
+  // perpendicular; choose the one pointing away from the centre
+  let nx = ty / len;
+  let ny = -tx / len;
+  if ((p.x - cx) * nx + (p.y - cy) * ny < 0) {
+    nx = -nx;
+    ny = -ny;
+  }
+  return { x: nx, y: ny, angle: Math.atan2(p.y - cy, p.x - cx) };
+});
+void orient;
+
+/** Closed Catmull-Rom → cubic Bézier path through the given points. */
+function smoothClosedPath(pts) {
+  const n = pts.length;
+  let d = `M${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`;
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i - 1 + n) % n];
+    const p1 = pts[i];
+    const p2 = pts[(i + 1) % n];
+    const p3 = pts[(i + 2) % n];
+    const c1x = p1.x + (p2.x - p0.x) / 6;
+    const c1y = p1.y + (p2.y - p0.y) / 6;
+    const c2x = p2.x - (p3.x - p1.x) / 6;
+    const c2y = p2.y - (p3.y - p1.y) / 6;
+    d += `C${c1x.toFixed(2)} ${c1y.toFixed(2)} ${c2x.toFixed(2)} ${c2y.toFixed(2)} ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
+  }
+  return d + "Z";
+}
+
+/* ------------------------------------------------------------------ */
+/* DOM                                                                 */
+/* ------------------------------------------------------------------ */
+const svg = document.getElementById("bot");
+const blob = document.getElementById("blob");
+const body = document.getElementById("body");
+const eyesG = document.getElementById("eyes");
+const shadow = document.getElementById("shadow");
+const eyeEls = [document.getElementById("eyeL"), document.getElementById("eyeR")];
+eyeEls.forEach((g, i) => g.querySelector("path").setAttribute("d", EYES[i].d));
+
+const params = new URLSearchParams(location.search);
+if (params.has("embed")) document.documentElement.classList.add("embed");
+if (params.has("desktop")) document.documentElement.classList.add("desktop");
+const frozen = params.has("still"); // ?still=1 → exact resting avatar (for comparisons)
+
+/* ------------------------------------------------------------------ */
 /* Input                                                               */
 /* ------------------------------------------------------------------ */
-const pointer = { x: innerWidth / 2, y: innerHeight / 2, seen: false };
+const pointer = { x: innerWidth / 2, y: innerHeight / 2, seen: false, inside: false };
 let lastInput = performance.now() / 1000;
-let pointerSpeed = 0; // px/s, smoothed
-let lastPointerSample = null;
-let dizzyUntil = 0;
-let surprisedUntil = 0;
-let themeIndex = 0;
-let moodIndex = 0;
+let pointerSpeed = 0;
+let lastSample = null;
+let jiggleUntil = 0;
+let forcedSleepy = false;
 
-function noteInput(now) {
-  lastInput = now;
-}
-
-function onPointerMove(e, now) {
-  if (lastPointerSample) {
-    const dt = Math.max(1 / 240, now - lastPointerSample.t);
-    const d = Math.hypot(e.clientX - lastPointerSample.x, e.clientY - lastPointerSample.y);
+function sampleSpeed(x, y, now) {
+  if (lastSample) {
+    const dt = Math.max(1 / 240, now - lastSample.t);
+    const d = Math.hypot(x - lastSample.x, y - lastSample.y);
     pointerSpeed = lerp(pointerSpeed, d / dt, 0.35);
-    if (pointerSpeed > CFG.dizzySpeed && !reduced) dizzyUntil = now + CFG.dizzyHold;
+    if (pointerSpeed > CFG.jiggleSpeed && !reduced) jiggleUntil = now + CFG.jiggleHold;
   }
-  lastPointerSample = { x: e.clientX, y: e.clientY, t: now };
-  pointer.x = e.clientX;
-  pointer.y = e.clientY;
-  pointer.seen = true;
-  noteInput(now);
+  lastSample = { x, y, t: now };
 }
 
-window.addEventListener("pointermove", (e) => onPointerMove(e, performance.now() / 1000), { passive: true });
+window.addEventListener(
+  "pointermove",
+  (e) => {
+    const now = performance.now() / 1000;
+    sampleSpeed(e.clientX, e.clientY, now);
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+    pointer.seen = true;
+    lastInput = now;
+  },
+  { passive: true }
+);
+window.addEventListener("pointerleave", () => (lastSample = null));
+
 window.addEventListener("pointerdown", (e) => {
   const now = performance.now() / 1000;
   pointer.x = e.clientX;
   pointer.y = e.clientY;
   pointer.seen = true;
-  noteInput(now);
-  triggerSurprise(now); // click / tap anywhere → surprised bounce
+  lastInput = now;
+  bounce();
   hideHint();
 });
-window.addEventListener("pointerleave", () => (lastPointerSample = null));
 
-function triggerSurprise(now) {
-  surprisedUntil = now + CFG.surprisedHold;
-  if (!reduced) {
-    bounce.velocity -= 2.2; // squash up a touch…
-    bounce.target = 1;
-  }
-}
-
-/* Keyboard: 1/2/3 moods, T theme */
 window.addEventListener("keydown", (e) => {
-  noteInput(performance.now() / 1000);
-  if (["1", "2", "3"].includes(e.key)) moodIndex = Number(e.key) - 1;
-  if (e.key.toLowerCase() === "t") {
-    themeIndex = (themeIndex + 1) % THEMES.length;
-    document.body.dataset.theme = THEMES[themeIndex];
-  }
+  lastInput = performance.now() / 1000;
+  if (e.key.toLowerCase() === "s") forcedSleepy = !forcedSleepy;
 });
 
 let hintHidden = false;
 function hideHint() {
   if (hintHidden) return;
   hintHidden = true;
-  setTimeout(() => el.hint.classList.add("is-hidden"), 4000);
+  setTimeout(() => document.getElementById("hint")?.classList.add("is-hidden"), 4000);
 }
-window.addEventListener("pointermove", hideHint, { once: true, passive: true });
 
 /* ------------------------------------------------------------------ */
-/* Animated values                                                     */
+/* Springs                                                             */
 /* ------------------------------------------------------------------ */
-const gaze = { x: 0, y: 0 }; // -1..1 where the eyes look
-const head = { x: 0, y: 0, tilt: 0 };
-const bounce = new Spring(1, { stiffness: 220, damping: 11 }); // head scale (click bounce)
-const expr = {
-  lid: 0, // 0 open … 1 closed (sleepy / blink overlay handled separately)
-  happy: 0, // 0 normal eyes … 1 ^ ^ eyes
-  wide: 0, // surprised / dizzy: bigger eyes, smaller pupils
-  mouthSmile: 0.35, // smile curvature
-  mouthO: 0, // surprised "o"
-  zzz: 0,
-  dizzy: 0, // spiral pupils + head wobble
-};
-let blink = 0; // 0..1 blink closure
+const gaze = new Spring2(0, 0, "gentle"); // -1..1 gaze direction
+const lean = new Spring2(0, 0, "gentle"); // body lean
+const rot = spring(0, "gentle"); // body rotation (deg)
+const sqX = spring(1, { stiffness: 260, damping: 12 }); // squash & stretch
+const sqY = spring(1, { stiffness: 260, damping: 12 });
+const jiggle = spring(0, { stiffness: 180, damping: 9 }); // jiggle amount 0..1
+const eyeOpen = spring(1, { stiffness: 520, damping: 30 }); // 1 open … 0 closed (blink)
+const sleepy = spring(0, { stiffness: 60, damping: 14 }); // 0 awake … 1 sleepy
+const widen = spring(1, "snappy"); // hover widen
 
-/* Blink scheduler: random interval, occasionally a double blink */
+function bounce() {
+  if (reduced) return;
+  // squash down, then spring back with overshoot (stretch)
+  sqY.velocity -= 3.2;
+  sqX.velocity += 2.4;
+}
+
+/* Blink scheduler: random intervals, occasional double blink */
 const blinker = {
-  next: rand(1.5, 4),
+  next: rand(1.8, 4.5),
   t: 0,
   active: false,
   queue: 0,
-  update(dt, time, allow) {
+  update(dt, allow) {
     if (!this.active) {
       this.t += dt;
       if (allow && this.t > this.next) {
         this.active = true;
         this.t = 0;
-        this.queue = Math.random() < 0.22 ? 1 : 0; // double blink
+        this.queue = Math.random() < 0.22 ? 1 : 0;
+        eyeOpen.target = 0.06;
       }
-      blink = damp(blink, 0, 30, dt);
       return;
     }
     this.t += dt;
-    const close = 0.07, hold = 0.04, open = 0.13;
-    const total = close + hold + open;
-    if (this.t < close) blink = smoothstep(this.t / close);
-    else if (this.t < close + hold) blink = 1;
-    else if (this.t < total) blink = 1 - smoothstep((this.t - close - hold) / open);
-    else {
-      blink = 0;
-      this.active = false;
-      this.t = 0;
-      if (this.queue > 0) {
-        this.queue--;
-        this.next = 0.12;
-      } else {
-        this.next = rand(2.2, 6);
+    if (this.t > 0.09) {
+      eyeOpen.target = 1;
+      if (this.t > 0.2) {
+        this.active = false;
+        this.t = 0;
+        if (this.queue > 0) {
+          this.queue--;
+          this.next = 0.1;
+        } else this.next = rand(2.4, 6.5);
       }
     }
   },
 };
 
-/* Wander scheduler: pick a new random gaze point every so often while idle */
-const wander = {
-  x: 0,
-  y: 0,
-  next: 0,
-  update(time) {
-    if (time > this.next) {
-      const a = rand(0, Math.PI * 2);
-      const r = rand(0.35, 1);
-      this.x = Math.cos(a) * r;
-      this.y = Math.sin(a) * r * 0.6;
-      this.next = time + rand(1.2, 2.8);
-    }
-  },
-};
+/* Idle wander */
+const wander = { x: 0, y: 0, next: 0 };
+function updateWander(time) {
+  if (time > wander.next) {
+    const a = rand(0, Math.PI * 2);
+    const r = rand(0.3, 0.9);
+    wander.x = Math.cos(a) * r;
+    wander.y = Math.sin(a) * r * 0.6;
+    wander.next = time + rand(1.4, 3);
+  }
+}
 
 /* ------------------------------------------------------------------ */
-/* Geometry helpers                                                    */
+/* Helpers                                                             */
 /* ------------------------------------------------------------------ */
-/** Convert a client (page) point to SVG user units. */
 function toSvg(x, y) {
   const pt = svg.createSVGPoint();
   pt.x = x;
   pt.y = y;
   const m = svg.getScreenCTM();
-  return m ? pt.matrixTransform(m.inverse()) : { x: 200, y: 205 };
+  return m ? pt.matrixTransform(m.inverse()) : { x: cx, y: cy };
 }
 
-const FACE_CENTER = { x: 200, y: 205 };
-const HEAD_RADIUS = 150;
+const pts = base.map((p) => ({ x: p.x, y: p.y }));
 
 /* ------------------------------------------------------------------ */
 /* Main loop                                                           */
@@ -227,172 +249,134 @@ function frame(nowMs) {
   prev = now;
   const time = now - start;
   const idle = now - lastInput;
-  const mood = MOODS[moodIndex];
 
-  /* --- Where is the cursor relative to the face? --- */
   const p = toSvg(pointer.x, pointer.y);
-  const dx = p.x - FACE_CENTER.x;
-  const dy = p.y - FACE_CENTER.y;
+  const dx = p.x - cx;
+  const dy = p.y - cy;
   const dist = Math.hypot(dx, dy);
-  const near = pointer.seen && dist < HEAD_RADIUS * CFG.nearRadius;
+  const hover = pointer.seen && dist < 235 * CFG.hoverRadius;
 
-  /* --- Decide the expression --- */
-  const surprised = now < surprisedUntil;
-  const dizzy = !surprised && now < dizzyUntil;
-  const forced = mood !== "auto"; // a key-selected mood wins over cursor proximity
-  const happy = !surprised && !dizzy && (mood === "happy" || (!forced && near));
-  const sleepy = !surprised && !dizzy && !happy && (mood === "sleepy" || (!forced && idle > CFG.idleSleepAfter));
-  const wandering = !surprised && !dizzy && !happy && !sleepy && !forced && idle > CFG.idleWanderAfter;
+  const isSleepy = forcedSleepy || idle > CFG.idleSleepAfter;
+  const wandering = !isSleepy && idle > CFG.idleWanderAfter;
 
-  /* --- Gaze target --- */
-  let gx = 0, gy = 0;
-  if (dizzy && !reduced) {
-    // Eyes roll in a circle
-    gx = Math.cos(time * 9) * 0.9;
-    gy = Math.sin(time * 9) * 0.7;
-  } else if (wandering && !reduced) {
-    wander.update(time);
+  /* --- Gaze --- */
+  let gx = 0;
+  let gy = 0;
+  if (wandering && !reduced) {
+    updateWander(time);
     gx = wander.x;
     gy = wander.y;
-  } else if (sleepy) {
+  } else if (isSleepy) {
     gx = 0;
-    gy = 0.5; // glance down a little
+    gy = 0.25;
   } else if (pointer.seen) {
-    // Direction to cursor, saturating with distance (clamped to the unit disc)
     const k = Math.min(1, dist / CFG.lookDistance) / (dist || 1);
     gx = dx * k;
     gy = dy * k;
   }
-  const gazeSpeed = dizzy ? 14 : wandering ? 3 : 9;
-  gaze.x = damp(gaze.x, gx, gazeSpeed, dt);
-  gaze.y = damp(gaze.y, gy, gazeSpeed, dt);
+  gaze.target = [gx, gy];
+  gaze.step(dt);
 
-  /* --- Expression targets --- */
-  const tHappy = happy ? 1 : 0;
-  const tWide = surprised ? 1 : dizzy ? 0.6 : 0;
-  let tLid = 0;
-  if (sleepy) tLid = 0.55;
-  if (happy) tLid = 0;
+  /* --- Body lean / rotation toward cursor --- */
+  lean.target = reduced ? [0, 0] : [gx * CFG.leanShift, gy * CFG.leanShift * 0.6];
+  lean.step(dt);
+  rot.target = reduced ? 0 : gx * CFG.leanDeg;
+  rot.step(dt);
 
-  expr.happy = damp(expr.happy, tHappy, 10, dt);
-  expr.wide = damp(expr.wide, tWide, surprised ? 22 : 10, dt);
-  expr.lid = damp(expr.lid, tLid, sleepy ? 2.2 : 6, dt);
-  expr.mouthSmile = damp(expr.mouthSmile, happy ? 1 : sleepy ? 0.1 : surprised ? 0 : 0.35, 8, dt);
-  expr.mouthO = damp(expr.mouthO, surprised ? 1 : 0, 16, dt);
-  expr.zzz = damp(expr.zzz, sleepy ? 1 : 0, 3, dt);
-  expr.dizzy = damp(expr.dizzy, dizzy ? 1 : 0, 10, dt);
+  /* --- Squash & stretch + jiggle --- */
+  sqX.step(dt);
+  sqY.step(dt);
+  jiggle.target = now < jiggleUntil && !reduced ? 1 : 0;
+  jiggle.step(dt);
+  const jig = jiggle.value;
+  const jigX = Math.sin(time * 47) * 5 * jig;
+  const jigY = Math.cos(time * 39) * 4 * jig;
+  const jigR = Math.sin(time * 43) * 3 * jig;
 
-  blinker.update(dt, time, !surprised && expr.happy < 0.5);
+  /* --- Eye states --- */
+  blinker.update(dt, !isSleepy && !reduced);
+  if (isSleepy) eyeOpen.target = 1;
+  eyeOpen.step(dt);
+  sleepy.target = isSleepy ? 1 : 0;
+  sleepy.step(dt);
+  widen.target = hover && !isSleepy ? 1.09 : 1;
+  widen.step(dt);
 
-  /* --- Head motion: parallax + breathing + bounce --- */
-  const breathe = reduced ? 0 : Math.sin(time * (sleepy ? 0.9 : 1.5));
-  const parallax = reduced ? 0 : 1;
-  head.x = damp(head.x, gaze.x * CFG.headShift * parallax, 5, dt);
-  head.y = damp(head.y, gaze.y * CFG.headShift * 0.6 * parallax, 5, dt);
-  head.tilt = damp(head.tilt, gaze.x * CFG.headTiltDeg * parallax, 5, dt);
+  /* --- Body outline: breathing + lobe wobble --- */
+  const motion = reduced || frozen ? 0 : 1;
+  const breath = Math.sin((time * Math.PI * 2) / CFG.breathPeriod);
+  const breathAmt = 3.2 * motion; // uniform "inhale"
+  for (let i = 0; i < N; i++) {
+    const n = normals[i];
+    // 4 lobes: each lobe swells/relaxes with its own phase
+    const lobe = Math.sin(time * 1.35 + n.angle * 4) * 2.6 + Math.sin(time * 0.8 - n.angle * 2 + 1.3) * 1.4;
+    const off = breath * breathAmt + lobe * motion + jig * Math.sin(time * 30 + n.angle * 3) * 3;
+    pts[i].x = base[i].x + n.x * off;
+    pts[i].y = base[i].y + n.y * off;
+  }
+  blob.setAttribute("d", smoothClosedPath(pts));
 
-  if (reduced) bounce.snap(1);
-  else bounce.step(dt);
-  const wobble = reduced ? 0 : Math.sin(time * 22) * 3.5 * expr.dizzy; // dizzy head shake
-  const floatY = breathe * (sleepy ? 2.5 : 4);
-  const scale = bounce.value * (1 + breathe * 0.006);
-
-  el.head.setAttribute(
+  /* --- Body transform --- */
+  const float = Math.sin((time * Math.PI * 2) / CFG.breathPeriod + 0.6) * 3 * motion;
+  const sx = sqX.value;
+  const sy = sqY.value;
+  body.setAttribute(
     "transform",
-    `translate(${(200 + head.x).toFixed(2)} ${(205 + head.y + floatY).toFixed(2)}) ` +
-      `rotate(${(head.tilt + wobble).toFixed(2)}) scale(${scale.toFixed(4)}) translate(-200 -205)`
+    `translate(${(cx + lean.x.value + jigX).toFixed(2)} ${(cy + lean.y.value + float + jigY).toFixed(2)}) ` +
+      `rotate(${(rot.value + jigR).toFixed(3)}) scale(${sx.toFixed(4)} ${sy.toFixed(4)}) ` +
+      `translate(${-cx} ${-cy})`
   );
-  // Shadow shrinks as the head floats up
-  const shadowScale = 1 - breathe * 0.05;
-  el.shadow.setAttribute("transform", `translate(200 412) scale(${shadowScale.toFixed(3)}) translate(-200 -412)`);
+  // shadow follows squash (wider when squashed)
+  shadow.setAttribute("rx", (170 * (2 - sy) * (1 + breath * 0.015 * motion)).toFixed(2));
+  shadow.setAttribute("opacity", clamp(0.9 - (1 - sy) * 1.5, 0.5, 1).toFixed(3));
 
   /* --- Eyes --- */
-  const lidAmount = clamp(Math.max(expr.lid, blink), 0, 1);
-  const wideScale = 1 + expr.wide * 0.16;
-  // Re-centre the scale on each eye
-  el.eyeL.setAttribute("transform", `translate(145 202) scale(${wideScale.toFixed(3)}) translate(-145 -202)`);
-  el.eyeR.setAttribute("transform", `translate(255 202) scale(${wideScale.toFixed(3)}) translate(-255 -202)`);
+  const ex = gaze.x.value * CFG.eyeTravel;
+  const ey = gaze.y.value * CFG.eyeTravel * 0.8;
+  eyesG.setAttribute("transform", `translate(${ex.toFixed(2)} ${ey.toFixed(2)})`);
 
-  // Lid window slides down from the top of the eye (y=150). Its top edge = the lid line.
-
-  // Fully closed → show a soft closed-eye line (blink / deep sleep)
-  const closed = smoothstep((lidAmount - 0.8) / 0.2) * (1 - expr.happy);
-  for (const c of el.closedLines) c.setAttribute("opacity", (closed * 0.9).toFixed(3));
-
-  // Happy ^ ^ eyes crossfade with the pill eyes
-  const happyO = expr.happy;
-  // Pop the ^ ^ arcs in with scale (no opacity fade → no muddy grey in-between)
-  const happyScale = lerp(0.55, 1, happyO);
-  el.happyL.setAttribute("transform", `translate(145 200) scale(${happyScale.toFixed(3)}) translate(-145 -200)`);
-  el.happyR.setAttribute("transform", `translate(255 200) scale(${happyScale.toFixed(3)}) translate(-255 -200)`);
-  // Hidden (not just transparent) while inactive so the glow filter doesn't blur it into a halo
-  // Arcs appear only once the pill eyes are fully tucked away (no overlap)
-  const happyVis = happyO > 0.45 ? "visible" : "hidden";
-  el.happyL.style.visibility = happyVis;
-  el.happyR.style.visibility = happyVis;
-  // Pill eyes collapse downward into the lid as happiness grows
-  const happyLid = smoothstep(happyO / 0.4);
-  el.lidWinL.setAttribute("y", (150 + 110 * Math.max(lidAmount, happyLid)).toFixed(2));
-  el.lidWinR.setAttribute("y", (150 + 110 * Math.max(lidAmount, happyLid)).toFixed(2));
-
-  /* --- Pupils --- */
-  const pupilScale = (1 - expr.wide * 0.35) * (1 - happyO);
-  const px = gaze.x * CFG.pupilRangeX;
-  const py = gaze.y * CFG.pupilRangeY * (1 - lidAmount * 0.5);
-  // Dizzy: pupils shrink and pulse instead of a spiral
-  const dizzyPulse = 1 - expr.dizzy * (0.45 + 0.1 * Math.sin(time * 18));
-  for (const [pupil, cx] of [
-    [el.pupilL, 145],
-    [el.pupilR, 255],
-  ]) {
-    pupil.setAttribute(
+  // Blink: squash along the capsule's short axis → thin tilted line.
+  // Sleepy: shrink along the long axis → short dash.
+  const open = clamp(eyeOpen.value, 0.04, 1.15);
+  const sl = clamp(sleepy.value, 0, 1);
+  const shortAxis = open * (1 - 0.25 * sl) * widen.value;
+  const longAxis = (1 - 0.62 * sl) * widen.value * (1 + (1 - open) * 0.08);
+  for (let i = 0; i < 2; i++) {
+    const e = EYES[i];
+    // slight per-eye offset so sleepy eyes droop
+    const droop = sl * 10;
+    // Work in the capsule's own frame: local x = short axis (thickness), local y = long axis.
+    eyeEls[i].setAttribute(
       "transform",
-      `translate(${px.toFixed(2)} ${py.toFixed(2)}) translate(${cx} 202) scale(${(pupilScale * dizzyPulse).toFixed(3)}) translate(${-cx} -202)`
+      `translate(${e.cx} ${(e.cy + droop).toFixed(2)}) rotate(${e.rot}) scale(${shortAxis.toFixed(4)} ${longAxis.toFixed(4)}) rotate(${-e.rot}) translate(${-e.cx} ${-e.cy})`
     );
   }
-
-  /* --- Mouth: morph the smile curve, crossfade to an "o" --- */
-  const curve = lerp(2, 22, expr.mouthSmile); // control-point depth
-  const halfW = lerp(22, 32, expr.mouthSmile);
-  el.smile.setAttribute("d", `M${200 - halfW} 286 Q200 ${(286 + curve).toFixed(2)} ${200 + halfW} 286`);
-  el.smile.setAttribute("opacity", (0.85 * Math.pow(1 - expr.mouthO, 4) * (sleepy ? 0.6 : 1)).toFixed(3));
-  el.mouthO.setAttribute("opacity", expr.mouthO.toFixed(3));
-  const oScale = 0.6 + expr.mouthO * 0.4;
-  el.mouthO.setAttribute("transform", `translate(200 292) scale(${oScale.toFixed(3)}) translate(-200 -292)`);
-
-  /* --- Sleep z z z --- */
-  el.zzz.setAttribute("opacity", expr.zzz.toFixed(3));
-  el.zs.forEach((z, i) => {
-    const ph = (time * 0.6 + i * 0.33) % 1;
-    const rise = reduced ? 0 : ph * 14;
-    z.setAttribute("transform", `translate(0 ${(-rise).toFixed(2)})`);
-    z.setAttribute("opacity", reduced ? 1 : (Math.sin(ph * Math.PI)).toFixed(3));
-  });
 
   requestAnimationFrame(frame);
 }
 
-requestAnimationFrame(frame);
+if (frozen) {
+  blob.setAttribute("d", smoothClosedPath(base));
+} else {
+  requestAnimationFrame(frame);
+}
 
-/* Expose a tiny API for debugging / embedding (optional). */
+/* Expose a tiny API for debugging / embedding. */
 window.botFace = {
-  surprise: () => triggerSurprise(performance.now() / 1000),
-  setMood: (name) => (moodIndex = Math.max(0, MOODS.indexOf(name))),
-  setTheme: (name) => {
-    const i = THEMES.indexOf(name);
-    if (i >= 0) document.body.dataset.theme = THEMES[(themeIndex = i)];
-  },
+  bounce,
+  setSleepy: (v) => (forcedSleepy = !!v),
 };
 
-if (new URLSearchParams(location.search).has("embed")) document.documentElement.classList.add("embed");
-
 /* Desktop companion mode: the Electron shell forwards the GLOBAL cursor
-   position (relative to this window) so the eyes follow it anywhere on screen. */
+   position (relative to this window) so the eyes follow it anywhere. */
 if (window.desktop?.onCursor) {
   window.desktop.onCursor(({ x, y }) => {
+    const now = performance.now() / 1000;
+    sampleSpeed(x, y, now);
+    // Polling sends a position every frame; only real movement counts as activity.
+    if (Math.hypot(x - pointer.x, y - pointer.y) > 1.5 || !pointer.seen) lastInput = now;
     pointer.x = x;
     pointer.y = y;
     pointer.seen = true;
-    noteInput(performance.now() / 1000);
   });
 }
