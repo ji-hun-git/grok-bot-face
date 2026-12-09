@@ -16,16 +16,6 @@ body {
   overflow: hidden;
 }
 
-/* Subtle vignette so the centre feels lit */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(ellipse at 50% 42%, rgba(255, 255, 255, 0.035), transparent 60%),
-    radial-gradient(ellipse at 50% 100%, rgba(0, 0, 0, 0.6), transparent 60%);
-}
-
 /* ---------- Layout ---------- */
 .stage {
   position: relative;
@@ -38,13 +28,14 @@ body::before {
 }
 
 .bot {
-  width: min(82vmin, 560px);
+  width: min(84vmin, 600px);
   height: auto;
   display: block;
-  touch-action: none; /* let touch drags steer the eyes instead of scrolling */
+  touch-action: none;
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
+  overflow: visible;
 }
 
 /* ---------- Hint ---------- */
@@ -79,42 +70,8 @@ kbd {
   color: rgba(230, 230, 234, 0.6);
 }
 
-/* ---------- Theme: "aurora" (cool blue-white glow) ---------- */
-body[data-theme="aurora"] {
-  background: #06070b;
-}
-
-body[data-theme="aurora"] #eyeFill stop:first-child {
-  stop-color: #eaf4ff;
-}
-body[data-theme="aurora"] #eyeFill stop:last-child {
-  stop-color: #9fc4ff;
-}
-body[data-theme="aurora"] .happy-eye path {
-  stroke: #d6e6ff;
-}
-body[data-theme="aurora"] #mouth path,
-body[data-theme="aurora"] #mouth ellipse {
-  stroke: #cfe0ff;
-}
-
-/* ---------- Theme: "ember" (warm glow) ---------- */
-body[data-theme="ember"] {
-  background: #0a0807;
-}
-body[data-theme="ember"] #eyeFill stop:first-child {
-  stop-color: #fff6e8;
-}
-body[data-theme="ember"] #eyeFill stop:last-child {
-  stop-color: #ffc98a;
-}
-body[data-theme="ember"] .happy-eye path {
-  stroke: #ffe6c7;
-}
-body[data-theme="ember"] #mouth path,
-body[data-theme="ember"] #mouth ellipse {
-  stroke: #ffe0bd;
-}
-
-/* Embedded preview (gallery hero): hide the controls hint */
+/* Embedded preview (gallery hero) and desktop companion: no hint, transparent page */
 html.embed .hint { display: none; }
+html.desktop,
+html.desktop body { background: transparent; }
+html.desktop #shadow { display: none; }
