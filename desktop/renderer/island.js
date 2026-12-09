@@ -69,7 +69,7 @@ const queue = [];
 api?.onNotify((n) => {
   const focus = VARIANTS[byId.focus];
   focus.trail = `<b class="v">${escapeHtml(n.title || "Notification")}</b>`;
-  focus.expanded = { title: n.title || "Notification", sub: n.body || "", big: "" };
+  focus.expanded = { title: escapeHtml(n.title || "Notification"), sub: escapeHtml(n.body || ""), big: "" };
   queue.push(byId.focus);
   pill.goTo(byId.focus);
 });

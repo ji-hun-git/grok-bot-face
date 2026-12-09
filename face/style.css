@@ -47,7 +47,7 @@ body {
   margin: 0;
   font-size: 13px;
   letter-spacing: 0.02em;
-  color: rgba(230, 230, 234, 0.38);
+  color: rgba(230, 230, 234, 0.56); /* 4.5:1+ on #070708 (was .38 → 3.0:1) */
   white-space: nowrap;
   transition: opacity 0.8s ease;
 }
@@ -75,3 +75,16 @@ html.embed .hint { display: none; }
 html.desktop,
 html.desktop body { background: transparent; }
 html.desktop #shadow { display: none; }
+
+/* Visually hidden, still read by screen readers (page needs one <h1>). */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
