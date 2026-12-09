@@ -20,7 +20,7 @@
 
 | Component | Demo | What it does |
 |-----------|------|--------------|
-| 🤖 **Bot face** | [`/face/`](https://ji-hun-git.github.io/grok-bot-face/face/) | Original minimal bot whose eyes follow your cursor (and touch), with natural blinking, breathing, idle wandering, sleepy, happy, surprised and dizzy reactions. |
+| 🤖 **Bot face** | [`/face/`](https://ji-hun-git.github.io/grok-bot-face/face/) | The bot's actual avatar — a flat blue cloud/flower blob with two white tilted capsule eyes — brought to life: eyes follow your cursor (and touch), blinks, jelly breathing with lobe wobble, squash-and-stretch click bounce, jiggle on fast moves, sleepy dashes when idle. |
 | 🏝️ **Live Activity pill** | [`/overlays/live-activity/`](https://ji-hun-git.github.io/grok-bot-face/overlays/live-activity/) | Dynamic-Island-style pill with 13 variants, each with its own icon micro-animation; dot-collapse spring morph between them; auto-cycle, click to advance, hover to expand. |
 | 🧲 **Physics tab switchers** | [`/overlays/tab-switchers/`](https://ji-hun-git.github.io/grok-bot-face/overlays/tab-switchers/) | Segmented squash pill, spotlight nav, radial HUD, elastic rubber-band toggle, vertical sidebar line, parallax tilt card. |
 | 🫧 **Liquid glass controls** | [`/overlays/liquid-glass/`](https://ji-hun-git.github.io/grok-bot-face/overlays/liquid-glass/) | Refractive glass (backdrop-filter + SVG displacement) over a drifting gradient; hover/press squash; Deploy → spinner → “Deployed ✓”; droplet tab indicator. |
@@ -31,7 +31,7 @@
 
 <div align="center">
 <img src="assets/face-demo.gif" alt="Bot face demo" width="560" />
-<br /><sub>Bot face — cursor tracking, blinking, surprised, happy</sub>
+<br /><sub>Bot face — cursor tracking, blinking, click bounce, sleepy</sub>
 <br /><br />
 <img src="assets/live-activity.gif" alt="Live Activity pill demo" width="560" />
 <br /><sub>Live Activity pill — dot-collapse morph between variants, hover to expand</sub>
@@ -39,12 +39,19 @@
 
 ## 🤖 Bot face
 
-- **Cursor / touch tracking** — pupils follow the pointer with clamped travel; the head tilts and shifts with parallax.
-- **Natural blinking** — random intervals with occasional double blinks; a soft closed-eye line keeps the blink readable.
-- **Idle behaviour** — gentle breathing float; after ~3.5 s idle the eyes wander; after ~11 s the eyes get sleepy with floating “z z z”.
-- **Reactions** — cursor near the face → happy ^ ^ squint; click/tap → surprised wide eyes, “o” mouth and a spring bounce; fast cursor → dizzy (pupils shrink/pulse, head wobble).
-- **Keys** — `1` auto · `2` happy · `3` sleepy · `T` cycle themes (mono / aurora / ember).
-- Respects `prefers-reduced-motion`, responsive and touch friendly.
+The face is the bot's **actual avatar**, traced to clean SVG (potrace outline refitted with a smooth closed spline; shape match ≈ 99.6 %, eyes ≈ 97.6 % against the PNG — see the [side-by-side comparison](assets/face-comparison.png)). Flat bright blue `#2A92FE`, two white tilted capsule eyes, no mouth, no pupils, no outline, no shading.
+
+<div align="center">
+<img src="assets/face-comparison.png" alt="Reference avatar vs. SVG recreation, with overlay" width="900" />
+</div>
+
+- **Cursor / touch tracking** — both eye capsules glide together toward the pointer (tilt preserved) and stay inside the blob; the whole body leans and rotates slightly toward the cursor. In the desktop app the eyes follow the **global** cursor.
+- **Blinking** — the capsules squash along their short axis into thin tilted lines and spring back; random intervals with occasional double blinks.
+- **Alive body** — gentle jelly breathing plus subtle per-lobe wobble (outline points offset along their normals).
+- **Reactions** — click/tap → squash-and-stretch bounce; hovering the face → eyes widen slightly; fast cursor → jiggle.
+- **Idle** — after ~12 s without input the eyes droop into sleepy short dashes; any movement wakes it up.
+- **Keys** — `S` toggles sleepy.
+- Add `?still=1` to show the exact resting avatar. Respects `prefers-reduced-motion`, responsive and touch friendly.
 
 ## 🪟 Windows desktop app
 
@@ -65,7 +72,7 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:47653/notify -ContentType '
 
 Download the **portable .exe** (`GrokBotFace-Desktop-0.1.0-portable.exe`) from the [latest release](https://github.com/ji-hun-git/grok-bot-face/releases/latest).
 
-> **Release CI:** a GitHub Actions workflow for `windows-latest` that builds the NSIS installer + portable .exe on every `v*` tag and attaches them to the release is included as [`desktop/ci/release.yml`](desktop/ci/release.yml). It isn't active under `.github/workflows/` because the push token lacks the `workflow` scope. To enable it, copy it to `.github/workflows/release.yml` (GitHub web UI → *Add file*, or a token with `workflow` scope). Until then the v0.1.0 portable .exe was built with electron-builder on Linux. The NSIS installer step needs a working 32-bit Wine there, so it hasn't been produced yet.
+> **Release CI:** a GitHub Actions workflow for `windows-latest` that builds the NSIS installer + portable .exe on every `v*` tag and attaches them to the release is included as [`desktop/ci/release.yml`](desktop/ci/release.yml). It isn't active under `.github/workflows/` because the push token lacks the `workflow` scope. To enable it, copy it to `.github/workflows/release.yml` (GitHub web UI → *Add file*, or a token with `workflow` scope). Until then the portable .exe releases were built with electron-builder on Linux. The NSIS installer step needs a working 32-bit Wine there, so it hasn't been produced yet.
 
 > The builds are unsigned, so Windows SmartScreen may show a warning on first launch (“More info” → “Run anyway”).
 
@@ -77,7 +84,7 @@ Download the **portable .exe** (`GrokBotFace-Desktop-0.1.0-portable.exe`) from t
 ├─ shared/
 │  ├─ motion.js             spring solver, damping, squash/stretch, Ticker, shared rAF loop
 │  └─ tokens.css, demo.css  design tokens + demo page chrome
-├─ face/                    bot face
+├─ face/                    bot face (index.html, face.js, style.css, shape.js = traced avatar)
 ├─ overlays/
 │  ├─ live-activity/  tab-switchers/  liquid-glass/  widgets/
 │  └─ widget-board/   voice-recorder/ side-drawer/

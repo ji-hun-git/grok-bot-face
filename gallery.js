@@ -1,6 +1,6 @@
 /** Gallery landing: cards with lazy-loaded live iframe previews. */
 const COMPONENTS = [
-  { path: "face/", vw: 700, title: "Bot face", desc: "Cursor-tracking eyes, blinks, idle wander, sleepy, happy and surprised reactions.", tag: "Character" },
+  { path: "face/", vw: 700, title: "Bot face", desc: "The bot's blue avatar, alive: eyes follow the cursor, blinks, jelly breathing, lobe wobble, click bounce, sleepy dashes.", tag: "Character" },
   { path: "overlays/live-activity/", vw: 640, title: "Live Activity pill", desc: "13 Dynamic-Island-style variants with a dot-collapse spring morph.", tag: "Overlay" },
   { path: "overlays/tab-switchers/", vw: 1100, title: "Physics tab switchers", desc: "Segmented squash pill, spotlight nav, radial HUD, elastic toggle, sidebar line, tilt card.", tag: "Navigation" },
   { path: "overlays/liquid-glass/", vw: 1100, title: "Liquid glass controls", desc: "Refractive glass buttons, Deploy → spinner → Deployed, droplet tab indicator.", tag: "Controls" },

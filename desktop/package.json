@@ -1,7 +1,7 @@
 {
   "name": "grok-bot-face-desktop",
   "productName": "Grok Bot Face Desktop",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Desktop overlays for Windows: a Dynamic-Island-style live activity pill, desktop widgets and a cursor-tracking bot face companion.",
   "author": "Jihun Chae",
   "license": "MIT",
