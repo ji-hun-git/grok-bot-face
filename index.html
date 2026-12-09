@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="A growing collection of polished motion-UI components: a cursor-tracking bot face, live activity pill, physics tab switchers, liquid glass controls, live widgets and more." />
+  <title>Motion UI — bot face & animated overlays</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="shared/tokens.css" />
+  <link rel="stylesheet" href="gallery.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-face" aria-hidden="true">
+      <iframe src="face/?embed=1" title="Bot face preview" loading="eager" tabindex="-1"></iframe>
+    </div>
+    <div class="hero-copy">
+      <p class="eyebrow">Motion UI collection</p>
+      <h1>Smooth, physical<br />interfaces.</h1>
+      <p class="lead">A growing set of dependency-free motion components, starting with a bot face that follows your cursor. One shared spring solver powers everything.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="face/">Open the bot face</a>
+        <a class="btn" href="https://github.com/ji-hun-git/grok-bot-face">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="gallery" id="components">
+    <!-- Cards are filled by gallery.js with lazy live previews -->
+  </main>
+
+  <footer class="foot">
+    <span>Vanilla JS · no build step · MIT License</span>
+  </footer>
+
+  <script type="module" src="gallery.js"></script>
+</body>
+</html>

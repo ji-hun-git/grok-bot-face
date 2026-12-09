@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Physics Tab Switchers — Motion UI</title>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="../../shared/demo.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a href="../../">← Gallery</a>
+    <h1>Physics tab switchers</h1>
+    <span style="width:60px"></span>
+  </header>
+
+  <main class="stage">
+    <div class="grid">
+      <!-- 1 -->
+      <section class="panel">
+        <h2>01 · Segmented pill</h2>
+        <div class="body">
+          <div class="seg" data-switcher="segmented" role="tablist">
+            <span class="seg-ind"></span>
+            <button class="tab" role="tab">Explore</button>
+            <button class="tab" role="tab">Motion</button>
+            <button class="tab" role="tab">Studio</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2 -->
+      <section class="panel">
+        <h2>02 · Spotlight nav</h2>
+        <div class="body">
+          <div class="spot" data-switcher="spotlight">
+            <span class="spot-cone"></span>
+            <span class="spot-glow"></span>
+            <div class="spot-items" role="tablist">
+              <button class="tab" role="tab">Home</button>
+              <button class="tab" role="tab">Discover</button>
+              <button class="tab" role="tab">Library</button>
+              <button class="tab" role="tab">Profile</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 -->
+      <section class="panel">
+        <h2>03 · Radial HUD</h2>
+        <div class="body">
+          <div class="hud" data-switcher="radial" role="tablist">
+            <span class="hud-wedge"></span>
+            <button class="tab" role="tab" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11 12 4l8 7v9H4z"/></svg></button>
+            <button class="tab" role="tab" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+            <button class="tab" role="tab" aria-label="Stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></button>
+            <button class="tab" role="tab" aria-label="Saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 4h12v17l-6-4-6 4z"/></svg></button>
+            <button class="tab" role="tab" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></button>
+            <button class="tab" role="tab" aria-label="Profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.2-3.6 4-5.2 7-5.2s5.8 1.6 7 5.2"/></svg></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 -->
+      <section class="panel">
+        <h2>04 · Elastic toggle</h2>
+        <div class="body">
+          <div class="elastic" data-switcher="elastic" role="tablist">
+            <span class="elastic-ind"></span>
+            <button class="tab" role="tab">Library</button>
+            <button class="tab" role="tab">Collections</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5 -->
+      <section class="panel">
+        <h2>05 · Sidebar line</h2>
+        <div class="body">
+          <div class="side" data-switcher="sidebar" role="tablist">
+            <span class="side-line"></span>
+            <button class="tab" role="tab">Overview</button>
+            <button class="tab" role="tab">Activity</button>
+            <button class="tab" role="tab">Projects</button>
+            <button class="tab" role="tab">Team</button>
+            <button class="tab" role="tab">Settings</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6 -->
+      <section class="panel">
+        <h2>06 · Parallax tilt card</h2>
+        <div class="body tilt-wrap" data-switcher="tilt">
+          <div class="tilt-card">
+            <div class="scan"></div>
+            <div class="k">Revenue · this week</div>
+            <div class="n">$48,210</div>
+            <svg viewBox="0 0 260 80" preserveAspectRatio="none">
+              <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a84ff" stop-opacity=".45"/><stop offset="1" stop-color="#0a84ff" stop-opacity="0"/></linearGradient></defs>
+              <path d="M0 60 L30 52 L60 58 L90 40 L120 46 L150 28 L180 34 L210 18 L240 24 L260 14 L260 80 L0 80Z" fill="url(#g)"/>
+              <path d="M0 60 L30 52 L60 58 L90 40 L120 46 L150 28 L180 34 L210 18 L240 24 L260 14" fill="none" stroke="#4d94ff" stroke-width="2"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="controls"><span style="color:var(--text-3);font-size:13px">Click any item · move the mouse over the tilt card</span></footer>
+  <script type="module" src="tab-switchers.js"></script>
+</body>
+</html>

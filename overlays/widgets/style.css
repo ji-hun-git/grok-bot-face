@@ -1,0 +1,94 @@
+/* Live widgets grid */
+.wgrid {
+  display: grid;
+  grid-template-columns: repeat(5, 200px);
+  grid-auto-rows: 200px;
+  gap: 16px;
+}
+@media (max-width: 1100px) { .wgrid { grid-template-columns: repeat(3, minmax(160px, 200px)); } }
+@media (max-width: 640px) { .wgrid { grid-template-columns: repeat(2, minmax(140px, 1fr)); grid-auto-rows: 170px; } }
+
+.w {
+  position: relative;
+  background: #141417;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 26px;
+  padding: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.w .k { font-size: 12.5px; color: var(--text-2); font-weight: 500; display: flex; align-items: center; gap: 6px; }
+.w .n { font-size: 34px; font-weight: 700; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; line-height: 1; }
+.w .s { font-size: 12.5px; color: var(--text-3); }
+.w .title { font-size: 19px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.2; }
+.orange { color: #ff5a1f; }
+.green { color: #30d158; }
+.purple { color: #bf5af2; }
+.yellow { color: #ffd60a; }
+.red { color: #ff453a; }
+.blue { color: #4d94ff; }
+
+.cta {
+  align-self: flex-start;
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background: #ff3b30;
+  cursor: pointer;
+}
+
+/* ring */
+.ring-wrap { position: relative; width: 96px; height: 96px; align-self: center; }
+.ring-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring-wrap .lbl { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums; }
+
+/* sparkline */
+.spark { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 70px; }
+
+/* ekg */
+.ekg { width: 100%; height: 44px; }
+.ekg path { fill: none; stroke: #ff5a1f; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* bars */
+.bars { display: flex; align-items: flex-end; gap: 5px; height: 60px; }
+.bars i { flex: 1; height: 100%; border-radius: 4px; background: linear-gradient(to top, #1f8f43, #30d158); transform-origin: bottom; }
+
+/* music */
+.music-art { width: 54px; height: 54px; border-radius: 12px; background: linear-gradient(135deg, #ff5a1f, #bf5af2 60%, #0a84ff); }
+.m-bar { height: 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.m-fill { height: 100%; width: 30%; background: #fff; border-radius: 4px; }
+.m-controls { display: flex; align-items: center; gap: 14px; }
+.m-controls svg { width: 18px; height: 18px; fill: #fff; }
+.m-controls .pp { width: 34px; height: 34px; border-radius: 50%; background: #fff; display: grid; place-items: center; }
+.m-controls .pp svg { fill: #000; }
+
+/* dial */
+.dial { width: 110px; height: 70px; align-self: center; }
+.dial-needle { transform-origin: 60px 60px; transition: none; }
+
+/* sun */
+.sun-svg { width: 100%; height: 80px; }
+.sun { fill: #ffb340; filter: drop-shadow(0 0 8px rgba(255, 160, 40, 0.8)); }
+
+/* checklist */
+.checklist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.checklist li { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; color: var(--text-2); }
+.checklist li .box { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, 0.3); display: grid; place-items: center; flex: none; transition: background 0.25s, border-color 0.25s; }
+.checklist li .box svg { width: 10px; height: 10px; stroke: #fff; opacity: 0; transform: scale(0.4); transition: opacity 0.2s, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.checklist li.done .box { background: #ff5a1f; border-color: #ff5a1f; }
+.checklist li.done .box svg { opacity: 1; transform: scale(1); }
+.checklist li.done span { text-decoration: line-through; color: var(--text-3); }
+.progress { height: 5px; border-radius: 5px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.progress i { display: block; height: 100%; background: #ff5a1f; transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+
+.cal-day { display: inline-block; font-size: 12px; font-weight: 700; color: #ff453a; letter-spacing: 0.08em; text-transform: uppercase; }
+
+.nav-arrow { width: 56px; height: 56px; align-self: flex-start; }
+.pulse { animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }

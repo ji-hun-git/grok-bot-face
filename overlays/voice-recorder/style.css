@@ -1,0 +1,72 @@
+/* Liquid glass voice recorder pill */
+body { background: #05060c; overflow-x: hidden; }
+.topbar { position: relative; z-index: 2; }
+
+/* Fuzzy background spheres */
+.spheres { position: fixed; inset: 0; z-index: 0; filter: blur(40px); }
+.spheres span { position: absolute; border-radius: 50%; }
+.spheres .s1 { width: 520px; height: 520px; left: 8%; top: 10%; background: radial-gradient(circle, #1f6bff 0%, rgba(31, 107, 255, 0) 70%); }
+.spheres .s2 { width: 460px; height: 460px; right: 6%; bottom: 0%; background: radial-gradient(circle, #2aa8ff 0%, rgba(42, 168, 255, 0) 70%); opacity: .8; }
+.spheres .s3 { width: 380px; height: 380px; left: 40%; top: 45%; background: radial-gradient(circle, #5b3bff 0%, rgba(91, 59, 255, 0) 70%); opacity: .7; }
+
+.stage { position: relative; z-index: 1; }
+
+.rec {
+  position: relative;
+  width: min(440px, 92vw);
+  aspect-ratio: 440 / 140;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  will-change: transform;
+  filter: drop-shadow(0 30px 50px rgba(0, 10, 40, 0.55));
+}
+.rec-svg { position: absolute; inset: -20px; width: calc(100% + 40px); height: calc(100% + 40px); overflow: visible; }
+
+.rec-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 34px;
+  color: #fff;
+  pointer-events: none;
+}
+.mic { width: 34px; height: 34px; }
+.timer {
+  font-size: 44px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+.rec-btn {
+  pointer-events: auto;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.06);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.rec-btn i {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ff453a;
+  transition: border-radius 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.3s;
+}
+.rec.recording .rec-btn i { border-radius: 5px; transform: scale(0.9); }
+
+.lvl { display: flex; gap: 3px; align-items: center; height: 28px; position: absolute; left: 88px; }
+.lvl i { width: 3px; height: 100%; background: rgba(255, 255, 255, 0.85); border-radius: 3px; transform-origin: center; }
+
+#status { color: rgba(255, 255, 255, 0.6); font-size: 13px; }
+
+/* Gallery preview mode: enlarge the pill */
+html.embed .rec { width: min(620px, 92vw); }

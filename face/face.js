@@ -383,3 +383,5 @@ window.botFace = {
     if (i >= 0) document.body.dataset.theme = THEMES[(themeIndex = i)];
   },
 };
+
+if (new URLSearchParams(location.search).has("embed")) document.documentElement.classList.add("embed");

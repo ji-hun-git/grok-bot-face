@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Side Navigation Drawer — Motion UI</title>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="../../shared/demo.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="shell" id="shell">
+    <!-- Slim icon rail -->
+    <nav class="rail" aria-label="Sections">
+      <div class="rail-logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg></div>
+      <span class="rail-ind" id="rail-ind"></span>
+      <button class="rail-item active" data-section="projects" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg></button>
+      <button class="rail-item" data-section="status" aria-label="Discover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m15 9-2 6-4 2 2-6z"/></svg></button>
+      <button class="rail-item" data-section="history" aria-label="Highlights"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.2 5.6L20 9.3l-4.3 3.9 1.2 5.8L12 16l-4.9 3 1.2-5.8L4 9.3l5.8-.7z"/></svg></button>
+      <button class="rail-item" data-section="documents" aria-label="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="12" r="2.5"/><circle cx="17" cy="6" r="2.5"/><circle cx="17" cy="18" r="2.5"/><path d="m8.3 10.8 6.4-3.6M8.3 13.2l6.4 3.6"/></svg></button>
+      <button class="rail-item" aria-label="Apps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></button>
+      <div class="rail-bottom"></div>
+      <button class="rail-settings" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </nav>
+
+    <!-- Drawer panel -->
+    <aside class="drawer" id="drawer" aria-label="Navigation drawer">
+      <div class="drawer-inner">
+        <div class="dots"><i></i><i></i><i></i></div>
+
+        <div class="profile">
+          <div class="avatar">JD</div>
+          <div><b>Jordan Doe ⌄</b><small>jordan@example.com</small></div>
+        </div>
+
+        <div id="sec-projects">
+          <div class="group-label">Projects</div>
+          <div class="nav-list" id="nav-list">
+            <span class="nav-hl" id="nav-hl"></span>
+            <button class="nav-item" data-title="Dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h10M4 18h13"/></svg>Dashboard<span class="count-dot"></span></button>
+            <button class="nav-item" data-title="Library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h6v14H4zM14 5h6v14h-6z"/></svg>Library</button>
+            <button class="nav-item" data-title="Shared Projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c.8-3.3 3.2-5 6-5s5.2 1.7 6 5"/><path d="M16 4.5a3 3 0 0 1 0 6"/></svg>Shared Projects</button>
+          </div>
+        </div>
+
+        <div id="sec-status">
+          <div class="group-label">Status</div>
+          <div class="nav-list">
+            <button class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>New<span class="badge">3</span></button>
+            <button class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7zM10 20a2 2 0 0 0 4 0"/></svg>Updates<span class="badge">2</span></button>
+            <button class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><circle cx="16" cy="9" r="2.5"/><path d="M3 19c.7-3 3-4.5 6-4.5s5.3 1.5 6 4.5"/></svg>Team Review</button>
+          </div>
+        </div>
+
+        <hr class="sep" />
+
+        <div id="sec-history">
+          <div class="group-label">History</div>
+          <div class="nav-list">
+            <button class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/><path d="M12 8v4l3 2"/></svg>Recently Edited</button>
+            <button class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16v3H4zM6 10v9h12v-9M10 14h4"/></svg>Archive</button>
+          </div>
+        </div>
+
+        <hr class="sep" />
+
+        <div id="sec-documents">
+          <div class="group-label" style="display:flex;justify-content:space-between">Documents <span>＋</span></div>
+          <div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input placeholder="Search" aria-label="Search documents" /></div>
+          <ul class="tree" style="margin-top:8px">
+            <li>
+              <button class="tree-toggle"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>📁 System Management<span class="badge">12</span></button>
+              <ul class="tree tree-children">
+                <li>
+                  <button class="tree-toggle"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>📁 2026 Updates<span class="badge">2</span></button>
+                  <ul class="tree tree-children">
+                    <li><button class="tree-leaf">📁 Hiring Process<span class="badge">4</span></button></li>
+                    <li><button class="tree-leaf">📁 Billing Process<span class="badge">3</span></button></li>
+                  </ul>
+                </li>
+                <li><button class="tree-leaf">📁 Fundamentals<span class="badge">4</span></button></li>
+                <li><button class="tree-leaf">📁 Off-Grid Servers<span class="badge">5</span></button></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <div class="main-top">
+        <button class="toggle-btn" id="drawer-toggle" aria-expanded="true" aria-label="Toggle drawer" title="Toggle drawer (Ctrl+B)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
+        </button>
+      </div>
+      <h1 id="page-title">Dashboard</h1>
+      <p class="sub">All your workflows and permissions</p>
+      <div class="stats">
+        <div class="stat">
+          <div class="k">Executions</div>
+          <div class="n">340 <span class="pill">↗ 204%</span></div>
+          <a class="link" href="#" onclick="return false">See Report →</a>
+        </div>
+      </div>
+    </main>
+  </div>
+  <a class="back-link" href="../../">← Gallery</a>
+  <script type="module" src="drawer.js"></script>
+</body>
+</html>

@@ -1,0 +1,245 @@
+/* Physics tab switchers */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(260px, 340px));
+  gap: 20px;
+  width: 100%;
+  max-width: 1100px;
+}
+@media (max-width: 980px) { .grid { grid-template-columns: repeat(2, minmax(260px, 1fr)); } }
+@media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+
+.panel {
+  position: relative;
+  background: #0d0d10;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 22px;
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  overflow: hidden;
+}
+.panel h2 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.panel .body {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+
+button.tab {
+  font: inherit;
+  border: 0;
+  background: none;
+  color: #888;
+  cursor: pointer;
+  transition: color 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+button.tab[aria-selected="true"] { color: #fff; }
+
+/* 1. Segmented pill */
+.seg {
+  position: relative;
+  display: inline-flex;
+  padding: 5px;
+  background: #17171b;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+.seg .tab {
+  position: relative;
+  z-index: 1;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 999px;
+}
+.seg .tab[aria-selected="true"] { color: #0a0a0c; }
+.seg-ind {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 0;
+  border-radius: 999px;
+  background: #fff;
+  will-change: transform, width;
+}
+
+/* 2. Spotlight nav */
+body { overflow-x: hidden; }
+.spot {
+  position: relative;
+  width: 100%;
+  padding-top: 70px;
+  overflow: hidden;
+}
+.spot-cone,
+.spot-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 100%;
+  pointer-events: none;
+  will-change: transform;
+}
+.spot-cone::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: -70px;
+  width: 140px;
+  height: 190px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0));
+  clip-path: polygon(48.5% 0, 51.5% 0, 78% 100%, 22% 100%);
+  filter: blur(6px);
+}
+.spot-glow::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: -50px;
+  width: 100px;
+  height: 40px;
+  background: radial-gradient(ellipse at bottom, rgba(255, 255, 255, 0.25), transparent 70%);
+  filter: blur(4px);
+}
+.spot-items {
+  position: relative;
+  display: flex;
+  justify-content: space-around;
+  padding: 14px 0 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.spot .tab { font-size: 14px; font-weight: 600; padding: 6px 8px; }
+
+/* 3. Radial HUD */
+.hud {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #141418 0 45%, #101013 46% 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+.hud-wedge {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from -30deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.03) 60deg, transparent 60deg);
+  will-change: transform;
+}
+.hud::after {
+  content: "";
+  position: absolute;
+  inset: 62px;
+  border-radius: 50%;
+  background: #0d0d10;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+.hud .tab {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.25s;
+  z-index: 1;
+}
+.hud .tab:hover { transform: scale(1.1); }
+.hud .tab[aria-selected="true"] { color: #fff; }
+.hud .tab svg { width: 22px; height: 22px; }
+
+/* 4. Elastic toggle */
+.elastic {
+  position: relative;
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 14px;
+  background: #17171b;
+}
+.elastic .tab {
+  position: relative;
+  z-index: 1;
+  padding: 10px 22px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.elastic-ind {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  border-radius: 10px;
+  background: #0066ff;
+  box-shadow: 0 6px 18px rgba(0, 102, 255, 0.35);
+  will-change: transform, width;
+}
+
+/* 5. Vertical sidebar */
+.side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 16px;
+  width: 200px;
+}
+.side .tab {
+  text-align: left;
+  padding: 10px 12px;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 10px;
+}
+.side .tab:hover { background: rgba(255, 255, 255, 0.03); }
+.side-line {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 3px;
+  border-radius: 3px;
+  background: linear-gradient(to bottom, #4d94ff, #0066ff);
+  box-shadow: 0 0 12px rgba(0, 102, 255, 0.6);
+  will-change: transform, height;
+}
+
+/* 6. Parallax tilt card */
+.tilt-wrap { perspective: 900px; width: 100%; display: grid; place-items: center; }
+.tilt-card {
+  position: relative;
+  width: 260px;
+  height: 170px;
+  border-radius: 22px;
+  padding: 18px;
+  background: linear-gradient(145deg, #1b1b21, #111114);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+  transform-style: preserve-3d;
+  overflow: hidden;
+  will-change: transform;
+}
+.tilt-card .k { font-size: 12px; color: var(--text-3); transform: translateZ(30px); }
+.tilt-card .n { font-size: 34px; font-weight: 700; letter-spacing: -0.04em; margin-top: 4px; font-variant-numeric: tabular-nums; transform: translateZ(50px); }
+.tilt-card svg { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 80px; transform: translateZ(20px); }
+.tilt-card .scan {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 60px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+  animation: scan 3.2s ease-in-out infinite;
+}
+@keyframes scan { 0% { left: -60px; } 100% { left: 100%; } }
