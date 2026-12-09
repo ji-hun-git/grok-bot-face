@@ -70,7 +70,7 @@ The [`/desktop`](desktop/) folder contains an Electron app with three transparen
 Invoke-RestMethod -Method Post -Uri http://127.0.0.1:47653/notify -ContentType 'application/json' -Body '{"title":"Build finished","body":"All checks passed"}'
 ```
 
-Download the **portable .exe** (`GrokBotFace-Desktop-0.1.0-portable.exe`) from the [latest release](https://github.com/ji-hun-git/grok-bot-face/releases/latest).
+Download the **portable .exe** (`GrokBotFace-Desktop-<version>-portable.exe`) from the [latest release](https://github.com/ji-hun-git/grok-bot-face/releases/latest).
 
 > **Release CI:** a GitHub Actions workflow for `windows-latest` that builds the NSIS installer + portable .exe on every `v*` tag and attaches them to the release is included as [`desktop/ci/release.yml`](desktop/ci/release.yml). It isn't active under `.github/workflows/` because the push token lacks the `workflow` scope. To enable it, copy it to `.github/workflows/release.yml` (GitHub web UI → *Add file*, or a token with `workflow` scope). Until then the portable .exe releases were built with electron-builder on Linux. The NSIS installer step needs a working 32-bit Wine there, so it hasn't been produced yet.
 
