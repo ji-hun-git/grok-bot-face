@@ -76,6 +76,10 @@ Download the **portable .exe** (`GrokBotFace-Desktop-<version>-portable.exe`) fr
 
 > The builds are unsigned, so Windows SmartScreen may show a warning on first launch (“More info” → “Run anyway”).
 
+## 🎨 Design Bible
+
+A comprehensive, measured design system for the face, the overlays and AI-agent UI — **[`/design-bible`](design-bible/README.md)** (Korean-first, English terms inline): philosophy, foundations with computed contrast, a spring table taken from the real solver, component & Windows-overlay etiquette, a WCAG 2.2 AA mapping, agent-state specs for the face (HAX 18 / PAIR / HIG mapped to UI), microcopy, W3C-DTCG tokens (`tokens.json`), a review checklist, references, and an audit of this repo with the fixes it made.
+
 ## 🧱 Project structure
 
 ```
@@ -90,6 +94,7 @@ Download the **portable .exe** (`GrokBotFace-Desktop-<version>-portable.exe`) fr
 │  └─ widget-board/   voice-recorder/ side-drawer/
 ├─ desktop/                 Electron app (Windows) — copies the web components at build time
 ├─ assets/                  screenshots, GIFs, favicon
+├─ design-bible/            design system: principles, motion, a11y, agent UI, tokens (DTCG), audit
 └─ PLAN.md                  component list, motion system, desktop architecture, milestones
 ```
 
