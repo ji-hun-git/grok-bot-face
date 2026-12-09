@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Island</title>
+  <link rel="stylesheet" href="../web/overlays/live-activity/style.css" />
+  <style>
+    html, body { background: transparent !important; overflow: hidden; }
+    body { display: block; min-height: 0; }
+    .island-wrap {
+      position: fixed;
+      top: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      -webkit-app-region: no-drag;
+    }
+    .island-wrap .la-root { min-height: 0; }
+    /* Right-click context hint is not needed on desktop */
+    .la-pill { cursor: default; }
+  </style>
+</head>
+<body>
+  <div class="island-wrap"><div id="la"></div></div>
+  <script type="module" src="island.js"></script>
+</body>
+</html>

@@ -385,3 +385,14 @@ window.botFace = {
 };
 
 if (new URLSearchParams(location.search).has("embed")) document.documentElement.classList.add("embed");
+
+/* Desktop companion mode: the Electron shell forwards the GLOBAL cursor
+   position (relative to this window) so the eyes follow it anywhere on screen. */
+if (window.desktop?.onCursor) {
+  window.desktop.onCursor(({ x, y }) => {
+    pointer.x = x;
+    pointer.y = y;
+    pointer.seen = true;
+    noteInput(performance.now() / 1000);
+  });
+}

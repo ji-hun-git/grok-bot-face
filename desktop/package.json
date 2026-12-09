@@ -1,0 +1,70 @@
+{
+  "name": "grok-bot-face-desktop",
+  "productName": "Grok Bot Face Desktop",
+  "version": "0.1.0",
+  "description": "Desktop overlays for Windows: a Dynamic-Island-style live activity pill, desktop widgets and a cursor-tracking bot face companion.",
+  "author": "Jihun Chae",
+  "license": "MIT",
+  "main": "src/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "smoke": "electron . --smoke-test",
+    "dist": "electron-builder --win --x64",
+    "predist": "node scripts/sync-web.js",
+    "prestart": "node scripts/sync-web.js"
+  },
+  "build": {
+    "appId": "com.jihungit.grokbotface",
+    "productName": "Grok Bot Face Desktop",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "renderer/**/*",
+      "web/**/*",
+      "package.json"
+    ],
+    "extraMetadata": {
+      "main": "src/main.js"
+    },
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "GrokBotFace-Desktop-${version}-${arch}.${ext}"
+    },
+    "portable": {
+      "artifactName": "GrokBotFace-Desktop-${version}-portable.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "GrokBotFace-Desktop-${version}-setup.${ext}"
+    },
+    "extraResources": [
+      {
+        "from": "web",
+        "to": "web"
+      }
+    ]
+  },
+  "devDependencies": {
+    "electron": "^38.0.0",
+    "electron-builder": "^26.0.0"
+  }
+}
