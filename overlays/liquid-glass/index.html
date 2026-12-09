@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Liquid Glass Controls — Motion UI</title>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="../../shared/demo.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- SVG displacement filter used by backdrop-filter for refraction -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="lg-refract" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="7" result="noise" />
+      <feGaussianBlur in="noise" stdDeviation="2" result="soft" />
+      <feDisplacementMap in="SourceGraphic" in2="soft" scale="26" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </svg>
+
+  <div class="fluid" aria-hidden="true">
+    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span>
+  </div>
+
+  <header class="topbar">
+    <a href="../../">← Gallery</a>
+    <h1>Liquid glass controls</h1>
+    <span style="width:60px"></span>
+  </header>
+
+  <main class="stage">
+    <div class="row">
+      <button class="glass squash play" data-squash type="button">
+        <svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="#fff"/></svg>
+        Play
+      </button>
+
+      <button class="glass deploy" data-deploy data-state="idle" type="button">
+        <span class="deploy-label">Deploy to production</span>
+        <span class="deploy-spinner" aria-hidden="true"></span>
+        <span class="deploy-done"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Deployed</span>
+      </button>
+
+      <div class="glass drop-tabs" data-droplet-tabs role="tablist">
+        <span class="drop-ind"></span>
+        <button role="tab" type="button">Day</button>
+        <button role="tab" type="button">Week</button>
+        <button role="tab" type="button">Month</button>
+        <button role="tab" type="button">Year</button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="controls"><span style="color:rgba(255,255,255,.7);font-size:13px">Hover / press the buttons · click Deploy · switch tabs</span></footer>
+  <script type="module" src="liquid-glass.js"></script>
+</body>
+</html>

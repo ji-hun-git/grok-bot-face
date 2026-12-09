@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Flat Widget Board — Motion UI</title>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="../../shared/demo.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a href="../../">← Gallery</a>
+    <h1>Flat widget board</h1>
+    <span style="width:60px"></span>
+  </header>
+
+  <main class="stage">
+    <div class="board">
+      <!-- 1 chevron -->
+      <article class="card" id="chev-card" style="cursor:pointer">
+        <div class="chev-wrap">
+          <svg viewBox="0 0 24 24"><path id="chev" d="M6 4 L14 12 L6 20" fill="none" stroke="#ff5a1f" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div><div class="k" id="chev-sub">Assistant</div><div class="t" id="chev-text" style="margin-top:4px">Leave by 8:20 for your 9:00 meeting</div></div>
+      </article>
+
+      <!-- 2 start/stop -->
+      <article class="card">
+        <div class="k">Focus timer</div>
+        <div class="big">25:00</div>
+        <button class="ss" id="startstop" type="button"><span>Start</span></button>
+      </article>
+
+      <!-- 3 swipe -->
+      <article class="card">
+        <div class="k">Inbox · swipe left</div>
+        <div class="swipe-area" id="swipe-area">
+          <div class="archive"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v3H4zM6 10v9h12v-9M10 14h4"/></svg></div>
+          <div class="swipe-card" id="swipe-card"><b>Design review</b><small>Mina: Updated the onboarding flow…</small></div>
+        </div>
+      </article>
+
+      <!-- 4 bubbles -->
+      <article class="card" style="cursor:pointer">
+        <div class="k">Assistant</div>
+        <div class="bubbles" id="bubbles">
+          <div class="bubble">Hey! How can I help today?</div>
+          <div class="bubble me">Summarise my meetings</div>
+          <div class="bubble">You have 3 meetings, first at 10:00.</div>
+        </div>
+      </article>
+
+      <!-- 5 compass -->
+      <article class="card" id="compass-card" style="cursor:pointer">
+        <div class="k">Compass</div>
+        <svg class="compass" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="54" fill="none" stroke="#2c2c2e" stroke-width="2"/>
+          <g stroke="#48484a" stroke-width="2"><path d="M60 8v8M60 104v8M8 60h8M104 60h8"/></g>
+          <g class="compass-needle" id="compass-needle"><path d="M60 18 68 60H52z" fill="#ff5a1f"/><path d="M60 102 68 60H52z" fill="#fff"/></g>
+          <circle cx="60" cy="60" r="4" fill="#1c1c1e" stroke="#fff" stroke-width="2"/>
+        </svg>
+        <div class="t" id="heading" style="text-align:center">0° N</div>
+      </article>
+
+      <!-- 6 habits -->
+      <article class="card">
+        <div class="k">Habits · this week</div>
+        <div class="t">Drink water</div>
+        <div class="habits" id="habits">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        </div>
+      </article>
+
+      <!-- 7 checklist -->
+      <article class="card">
+        <div class="k" style="display:flex;justify-content:space-between">Checklist <b id="todo-count" style="color:#fff">0/4</b></div>
+        <ul class="todo" id="todo">
+          <li><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span><span class="txt">Morning run</span></li>
+          <li><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span><span class="txt">Read 20 pages</span></li>
+          <li><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span><span class="txt">Plan tomorrow</span></li>
+          <li><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span><span class="txt">Stretch</span></li>
+        </ul>
+        <div class="pbar"><i id="todo-bar"></i></div>
+      </article>
+
+      <!-- 8 altitude -->
+      <article class="card">
+        <div class="k">Altitude</div>
+        <div class="big"><span id="alt">2,817</span><small style="font-size:16px;color:#8e8e93"> m</small></div>
+        <div class="vbars" data-vbars><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </article>
+
+      <!-- 9 heart -->
+      <article class="card inverse">
+        <div class="k">Heart rate</div>
+        <div class="big"><span id="hr">72</span><small style="font-size:16px;color:#8e8e93"> bpm</small></div>
+        <div class="vbars" data-vbars><i style="background:#ff3b30"></i><i style="background:#ff3b30"></i><i style="background:#ff3b30"></i><i style="background:#ff3b30"></i><i style="background:#ff3b30"></i><i style="background:#ff3b30"></i><i style="background:#ff3b30"></i></div>
+      </article>
+
+      <!-- 10 teleprompter -->
+      <article class="card">
+        <div class="k">Teleprompter</div>
+        <div class="prompter" id="prompter">
+          <div class="prompter-inner">
+            <p>Good evening, everyone.</p>
+            <p>Today we talk about motion.</p>
+            <p>Springs make interfaces feel alive.</p>
+            <p>Small details build trust.</p>
+            <p>Thank you for watching.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- 11 captions -->
+      <article class="card">
+        <div><span class="cc">CC</span> <span class="k">Live captions</span></div>
+        <div class="captions" id="captions"></div>
+      </article>
+    </div>
+  </main>
+
+  <footer class="controls"><span style="color:rgba(255,255,255,.8);font-size:13px">Cards loop every few seconds · click, drag or swipe to interact</span></footer>
+  <script type="module" src="board.js"></script>
+</body>
+</html>

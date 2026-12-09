@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Live Activity Pill — Motion UI</title>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a href="../../">← Gallery</a>
+    <h1>Live Activity pill</h1>
+    <span style="width:60px"></span>
+  </header>
+
+  <main class="stage">
+    <div id="la"></div>
+  </main>
+
+  <nav class="controls" id="variants" aria-label="Variants">
+    <button class="chip" id="cycle" type="button" aria-pressed="true">Auto-cycle</button>
+    <button class="chip" id="bg" type="button" aria-pressed="false">Light background</button>
+    <span class="sep"></span>
+  </nav>
+
+  <script type="module">
+    import { LiveActivityPill, VARIANTS } from "./live-activity.js";
+
+    const pill = new LiveActivityPill(document.getElementById("la"), { autoCycle: 3.2 });
+    const nav = document.getElementById("variants");
+    const chips = VARIANTS.map((v, i) => {
+      const b = document.createElement("button");
+      b.className = "chip";
+      b.type = "button";
+      b.textContent = v.label;
+      b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+      b.addEventListener("click", () => pill.goTo(i));
+      nav.appendChild(b);
+      return b;
+    });
+    pill.onChange = (_, i) => chips.forEach((c, k) => c.setAttribute("aria-pressed", k === i ? "true" : "false"));
+
+    const cycle = document.getElementById("cycle");
+    cycle.addEventListener("click", () => {
+      pill.autoCycle = pill.autoCycle ? 0 : 3.2;
+      cycle.setAttribute("aria-pressed", pill.autoCycle ? "true" : "false");
+    });
+    const bg = document.getElementById("bg");
+    bg.addEventListener("click", () => {
+      const light = document.body.dataset.bg !== "light";
+      document.body.dataset.bg = light ? "light" : "dark";
+      bg.setAttribute("aria-pressed", String(light));
+    });
+  </script>
+</body>
+</html>

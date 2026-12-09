@@ -115,3 +115,6 @@ body[data-theme="ember"] #mouth path,
 body[data-theme="ember"] #mouth ellipse {
   stroke: #ffe0bd;
 }
+
+/* Embedded preview (gallery hero): hide the controls hint */
+html.embed .hint { display: none; }

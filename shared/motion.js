@@ -70,3 +70,105 @@ export function watchReducedMotion(onChange) {
   mq.addEventListener?.("change", handler);
   return mq.matches;
 }
+
+/* ------------------------------------------------------------------ */
+/* Presets                                                             */
+/* ------------------------------------------------------------------ */
+export const SPRING = {
+  snappy: { stiffness: 400, damping: 28 },
+  bouncy: { stiffness: 320, damping: 16 },
+  gentle: { stiffness: 170, damping: 26 },
+  island: { stiffness: 420, damping: 26 }, // dot-collapse morphs
+};
+
+/** Create a spring from a preset name (or a config object). */
+export function spring(value = 0, preset = "gentle") {
+  return new Spring(value, typeof preset === "string" ? SPRING[preset] : preset);
+}
+
+/** Two coupled springs (x, y) — positions, sizes, 2-D offsets. */
+export class Spring2 {
+  constructor(x = 0, y = 0, preset = "gentle") {
+    this.x = spring(x, preset);
+    this.y = spring(y, preset);
+  }
+  set target([x, y]) {
+    this.x.target = x;
+    this.y.target = y;
+  }
+  get target() {
+    return [this.x.target, this.y.target];
+  }
+  step(dt) {
+    this.x.step(dt);
+    this.y.step(dt);
+    return [this.x.value, this.y.value];
+  }
+  snap(x, y = x) {
+    this.x.snap(x);
+    this.y.snap(y);
+  }
+}
+
+/**
+ * Volume-preserving squash & stretch from a velocity.
+ * Returns [scaleX, scaleY]; fast rightward motion stretches X and squashes Y.
+ * `amount` controls how strongly velocity deforms the shape.
+ */
+export function squashStretch(velocity, amount = 0.0006, max = 0.35) {
+  const s = clamp(velocity * amount, -max, max);
+  const sx = 1 + s;
+  return [sx, 1 / sx];
+}
+
+/**
+ * Spring-driven numeric counter rendered with tabular figures so the layout
+ * never shifts. Usage:
+ *   const t = new Ticker(el, 0, { format: (v) => Math.round(v).toLocaleString() });
+ *   t.set(8421);  t.step(dt);
+ */
+export class Ticker {
+  constructor(el, value = 0, { format = (v) => Math.round(v).toString(), preset = "gentle" } = {}) {
+    this.el = el;
+    this.spring = spring(value, preset);
+    this.format = format;
+    this.el.style.fontVariantNumeric = "tabular-nums";
+    this.render();
+  }
+  set(target) {
+    this.spring.target = target;
+  }
+  step(dt) {
+    this.spring.step(dt);
+    this.render();
+  }
+  render() {
+    const text = this.format(this.spring.value);
+    if (this.el.textContent !== text) this.el.textContent = text;
+  }
+}
+
+/**
+ * Shared animation loop. Registers callbacks that receive dt (s) and t (s).
+ * Pauses automatically while the tab is hidden.
+ */
+const tickers = new Set();
+let loopRunning = false;
+let lastT = 0;
+function frame(nowMs) {
+  const now = nowMs / 1000;
+  const dt = clamp(now - lastT, 0, 1 / 20);
+  lastT = now;
+  for (const fn of tickers) fn(dt, now);
+  if (tickers.size) requestAnimationFrame(frame);
+  else loopRunning = false;
+}
+export function loop(fn) {
+  tickers.add(fn);
+  if (!loopRunning) {
+    loopRunning = true;
+    lastT = performance.now() / 1000;
+    requestAnimationFrame(frame);
+  }
+  return () => tickers.delete(fn);
+}

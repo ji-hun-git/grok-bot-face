@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Live Widgets Grid — Motion UI</title>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="../../shared/demo.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a href="../../">← Gallery</a>
+    <h1>Live widgets grid</h1>
+    <span style="width:60px"></span>
+  </header>
+
+  <main class="stage">
+    <div class="wgrid">
+      <!-- 1 Task timer -->
+      <article class="w">
+        <div class="k orange">● Task</div>
+        <div class="title">Call the<br />landlord</div>
+        <div class="n orange" data-timer="262">4:22</div>
+      </article>
+
+      <!-- 2 Deep sleep -->
+      <article class="w">
+        <div class="k">Deep sleep</div>
+        <div class="ring-wrap">
+          <svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="40" fill="none" stroke="rgba(191,90,242,.18)" stroke-width="9"/><circle data-ring="0.72" data-loop="4" cx="48" cy="48" r="40" fill="none" stroke="#bf5af2" stroke-width="9" stroke-linecap="round"/></svg>
+          <div class="lbl purple">2h 14m</div>
+        </div>
+        <div class="s">of 3h goal</div>
+      </article>
+
+      <!-- 3 Plant -->
+      <article class="w">
+        <div class="k">Plant</div>
+        <div class="title">Fern is<br />thirsty</div>
+        <button class="cta" type="button">Water now</button>
+      </article>
+
+      <!-- 4 Elevation -->
+      <article class="w">
+        <div class="k">Elevation</div>
+        <svg class="dial" viewBox="0 0 120 70" data-dial="-40">
+          <path d="M10 60a50 50 0 0 1 100 0" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="8" stroke-linecap="round"/>
+          <path d="M10 60a50 50 0 0 1 100 0" fill="none" stroke="#ff5a1f" stroke-width="8" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="60"/>
+          <g class="dial-needle"><path d="M60 60V22" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>
+          <circle cx="60" cy="60" r="4" fill="#fff"/>
+        </svg>
+        <div class="n"><span data-tick="2817" data-min="2700" data-max="2950" data-every="3">2,817</span><small style="font-size:16px;color:var(--text-3)"> m</small></div>
+      </article>
+
+      <!-- 5 Bitcoin sparkline -->
+      <article class="w">
+        <div class="k">Bitcoin</div>
+        <div class="n">$<span data-tick="64420" data-min="63800" data-max="65200" data-every="1.4">64,420</span></div>
+        <div class="s green">▲ 2.4% today</div>
+        <svg class="spark" viewBox="0 0 200 60" preserveAspectRatio="none" data-spark>
+          <defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#30d158" stop-opacity=".4"/><stop offset="1" stop-color="#30d158" stop-opacity="0"/></linearGradient></defs>
+          <path class="spark-area" fill="url(#sg)"/>
+          <path class="spark-line" fill="none" stroke="#30d158" stroke-width="2.2" stroke-linejoin="round"/>
+        </svg>
+      </article>
+
+      <!-- 6 Navigation -->
+      <article class="w">
+        <div class="k">Navigation</div>
+        <svg class="nav-arrow" viewBox="0 0 56 56"><path d="M28 4 50 50 28 39 6 50z" fill="#4d94ff" transform="rotate(35 28 28)"/></svg>
+        <div><div class="n">349<small style="font-size:16px;color:var(--text-3)"> m</small></div><div class="s">Turn right · ETA 6 min</div></div>
+      </article>
+
+      <!-- 7 Weather -->
+      <article class="w">
+        <div class="k">Seoul</div>
+        <svg width="54" height="44" viewBox="0 0 54 44"><circle cx="22" cy="18" r="11" fill="#ffd60a"/><path d="M16 36a8 8 0 0 1 1-16 11 11 0 0 1 21 3 6.5 6.5 0 0 1-1 13z" fill="#e8e8ee"/></svg>
+        <div><div class="n"><span data-tick="31" data-min="29" data-max="33" data-every="4" data-suffix="°">31°</span></div><div class="s">Partly cloudy · H 33° L 24°</div></div>
+      </article>
+
+      <!-- 8 Music -->
+      <article class="w" data-music>
+        <div style="display:flex;gap:12px;align-items:center">
+          <div class="music-art"></div>
+          <div><div class="title" style="font-size:16px">Midnight Drive</div><div class="s">Neon Avenue</div></div>
+        </div>
+        <div class="m-controls">
+          <svg viewBox="0 0 24 24"><path d="M6 5v14l-2-1V6zm2 7 10-7v14z" transform="scale(-1 1) translate(-24 0)"/></svg>
+          <span class="pp"><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z"/></svg></span>
+          <svg viewBox="0 0 24 24"><path d="M6 5v14l10-7zm11 0h2v14h-2z"/></svg>
+        </div>
+        <div><div class="m-bar"><div class="m-fill"></div></div><div class="s m-time" style="margin-top:6px">1:12 / 3:34</div></div>
+      </article>
+
+      <!-- 9 Battery -->
+      <article class="w">
+        <div class="k yellow">Battery low</div>
+        <div class="n yellow"><span data-tick="18" data-min="12" data-max="20" data-every="5" data-suffix="%">18%</span></div>
+        <svg width="90" height="40" viewBox="0 0 90 40"><rect x="2" y="4" width="76" height="32" rx="8" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="2.5"/><rect x="81" y="14" width="6" height="12" rx="2" fill="rgba(255,255,255,.4)"/><rect class="pulse" x="7" y="9" width="14" height="22" rx="4" fill="#ffd60a"/></svg>
+      </article>
+
+      <!-- 10 Timer -->
+      <article class="w">
+        <div class="k orange">Timer</div>
+        <div class="ring-wrap">
+          <svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="40" fill="none" stroke="rgba(255,90,31,.18)" stroke-width="8"/><circle data-ring="0.45" data-loop="3" cx="48" cy="48" r="40" fill="none" stroke="#ff5a1f" stroke-width="8" stroke-linecap="round"/></svg>
+          <div class="lbl" data-timer="262">4:22</div>
+        </div>
+        <div class="s">Pasta · al dente</div>
+      </article>
+
+      <!-- 11 Steps -->
+      <article class="w">
+        <div class="k green">Steps</div>
+        <div class="n"><span data-tick="8421" data-min="8400" data-max="9100" data-every="2">8,421</span></div>
+        <div class="bars" data-bars>
+          <i data-h="0.4"></i><i data-h="0.7"></i><i data-h="0.5"></i><i data-h="0.9"></i><i data-h="0.6"></i><i data-h="0.3"></i><i data-h="0.8"></i>
+        </div>
+      </article>
+
+      <!-- 12 Heart rate -->
+      <article class="w">
+        <div class="k orange">♥ Heart rate</div>
+        <div class="n"><span data-tick="120" data-min="68" data-max="142" data-every="1.8">120</span><small style="font-size:14px;color:var(--text-3)"> bpm</small></div>
+        <svg class="ekg" viewBox="0 0 200 44"><path data-ekg d="M0 22h20l5-10 6 20 6-16 4 6h20l5-10 6 20 6-16 4 6h20l5-10 6 20 6-16 4 6h77"/></svg>
+      </article>
+
+      <!-- 13 Sunset -->
+      <article class="w">
+        <div class="k">Sunset</div>
+        <svg class="sun-svg" viewBox="0 0 200 90" data-sun>
+          <path d="M10 80a90 90 0 0 1 180 0" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="2" stroke-dasharray="4 6"/>
+          <path class="sun-prog" d="M10 80a90 90 0 0 1 180 0" fill="none" stroke="#ffb340" stroke-width="3" stroke-linecap="round"/>
+          <line x1="0" y1="80" x2="200" y2="80" stroke="rgba(255,255,255,.2)"/>
+          <circle class="sun" r="7"/>
+        </svg>
+        <div class="n" style="font-size:28px">38<small style="font-size:14px;color:var(--text-3)"> min</small></div>
+      </article>
+
+      <!-- 14 Calendar -->
+      <article class="w">
+        <div><span class="cal-day">Today</span><div class="n" style="font-size:44px;margin-top:4px">9</div></div>
+        <div><div class="title" style="font-size:16px">Design crit</div><div class="s">14:00 – 15:00 · Room B</div></div>
+      </article>
+
+      <!-- 15 Tasks -->
+      <article class="w">
+        <div class="k" style="justify-content:space-between">Tasks <b id="task-count" style="color:var(--text)">2/4</b></div>
+        <ul class="checklist" data-checklist data-count="#task-count" data-bar="#task-bar">
+          <li class="done"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span><span>Review PR</span></li>
+          <li class="done"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span><span>Ship v0.1</span></li>
+          <li><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span><span>Write docs</span></li>
+          <li><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span><span>Plan sprint</span></li>
+        </ul>
+        <div class="progress"><i id="task-bar"></i></div>
+      </article>
+    </div>
+  </main>
+
+  <footer class="controls"><span style="color:var(--text-3);font-size:13px">Live data updates automatically · click checklist items</span></footer>
+  <script type="module" src="widgets.js"></script>
+</body>
+</html>
