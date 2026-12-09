@@ -1,0 +1,117 @@
+/* ---------- Reset & base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #070708;
+  color: #e6e6ea;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+/* Subtle vignette so the centre feels lit */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 42%, rgba(255, 255, 255, 0.035), transparent 60%),
+    radial-gradient(ellipse at 50% 100%, rgba(0, 0, 0, 0.6), transparent 60%);
+}
+
+/* ---------- Layout ---------- */
+.stage {
+  position: relative;
+  height: 100%;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+.bot {
+  width: min(82vmin, 560px);
+  height: auto;
+  display: block;
+  touch-action: none; /* let touch drags steer the eyes instead of scrolling */
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- Hint ---------- */
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: rgba(230, 230, 234, 0.38);
+  white-space: nowrap;
+  transition: opacity 0.8s ease;
+}
+
+.hint.is-hidden {
+  opacity: 0;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.5em;
+  margin: 0 1px;
+  padding: 1px 5px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  font: inherit;
+  font-size: 11px;
+  text-align: center;
+  color: rgba(230, 230, 234, 0.6);
+}
+
+/* ---------- Theme: "aurora" (cool blue-white glow) ---------- */
+body[data-theme="aurora"] {
+  background: #06070b;
+}
+
+body[data-theme="aurora"] #eyeFill stop:first-child {
+  stop-color: #eaf4ff;
+}
+body[data-theme="aurora"] #eyeFill stop:last-child {
+  stop-color: #9fc4ff;
+}
+body[data-theme="aurora"] .happy-eye path {
+  stroke: #d6e6ff;
+}
+body[data-theme="aurora"] #mouth path,
+body[data-theme="aurora"] #mouth ellipse {
+  stroke: #cfe0ff;
+}
+
+/* ---------- Theme: "ember" (warm glow) ---------- */
+body[data-theme="ember"] {
+  background: #0a0807;
+}
+body[data-theme="ember"] #eyeFill stop:first-child {
+  stop-color: #fff6e8;
+}
+body[data-theme="ember"] #eyeFill stop:last-child {
+  stop-color: #ffc98a;
+}
+body[data-theme="ember"] .happy-eye path {
+  stroke: #ffe6c7;
+}
+body[data-theme="ember"] #mouth path,
+body[data-theme="ember"] #mouth ellipse {
+  stroke: #ffe0bd;
+}
