@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="An original, minimal bot face that follows your cursor, blinks, breathes and reacts. Zero-dependency, pure SVG + JavaScript." />
+  <meta name="theme-color" content="#070708" />
+  <title>Grok Bot Face — a cursor-tracking bot face</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="stage">
+    <!-- The whole character is inline SVG so it stays crisp at any size. -->
+    <svg id="bot" class="bot" viewBox="0 0 400 440" role="img"
+         aria-label="A friendly bot face that follows your cursor">
+      <defs>
+        <!-- Soft ambient glow behind the head -->
+        <radialGradient id="ambient" cx="50%" cy="45%" r="55%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.10" />
+          <stop offset="55%" stop-color="#ffffff" stop-opacity="0.025" />
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+        </radialGradient>
+
+        <!-- Head: near-black with a subtle top light -->
+        <radialGradient id="headFill" cx="38%" cy="22%" r="90%">
+          <stop offset="0%" stop-color="#26262b" />
+          <stop offset="45%" stop-color="#141417" />
+          <stop offset="100%" stop-color="#0a0a0c" />
+        </radialGradient>
+        <linearGradient id="headRim" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.42" />
+          <stop offset="40%" stop-color="#ffffff" stop-opacity="0.06" />
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0.02" />
+        </linearGradient>
+
+        <!-- Glowing "screen" eyes -->
+        <linearGradient id="eyeFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffffff" />
+          <stop offset="100%" stop-color="#cfcfd6" />
+        </linearGradient>
+
+        <filter id="eyeGlow" x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation="7" result="b" />
+          <feMerge>
+            <feMergeNode in="b" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+        <!-- Clip each eye so lids and pupils never spill outside the eye shape -->
+        <!-- Eye outline: everything inside is clipped to the pill shape -->
+        <clipPath id="clipEyeL"><rect x="112" y="150" width="66" height="104" rx="33" /></clipPath>
+        <clipPath id="clipEyeR"><rect x="222" y="150" width="66" height="104" rx="33" /></clipPath>
+        <!-- Lid windows: rectangles that slide down to hide the eye from the top.
+             Because they clip (instead of painting a dark lid), the covered part
+             reveals the face plate behind — no ghost outline. -->
+        <clipPath id="lidWinL"><rect id="lidWinRectL" x="100" y="0" width="90" height="280" /></clipPath>
+        <clipPath id="lidWinR"><rect id="lidWinRectR" x="210" y="0" width="90" height="280" /></clipPath>
+
+        <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%">
+          <feGaussianBlur stdDeviation="3" result="b" />
+          <feMerge>
+            <feMergeNode in="b" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+
+      <!-- Background ambience + floor shadow (outside the head transform) -->
+      <circle cx="200" cy="210" r="215" fill="url(#ambient)" />
+      <ellipse id="shadow" cx="200" cy="412" rx="120" ry="12" fill="#000" opacity="0.55" />
+
+      <!-- Everything that floats / tilts with the head -->
+      <g id="head">
+        <!-- Head shell -->
+        <rect x="55" y="55" width="290" height="300" rx="120" ry="120"
+              fill="url(#headFill)" stroke="url(#headRim)" stroke-width="1.5" />
+        <!-- Inner face plate: a slightly recessed darker panel -->
+        <rect x="80" y="92" width="240" height="228" rx="96" ry="96"
+              fill="#08080a" opacity="0.55" />
+
+        <!-- Eyes: glowing screen + pupil + upper lid (blink / sleepy), clipped to the eye shape -->
+        <g id="eyes" filter="url(#eyeGlow)">
+          <g id="eyeL" class="eye">
+            <g clip-path="url(#lidWinL)">
+            <g clip-path="url(#clipEyeL)">
+              <rect class="eye-shape" x="112" y="150" width="66" height="104" rx="33" fill="url(#eyeFill)" />
+              <g id="pupilL" class="pupil">
+                <g class="pupil-normal">
+                  <circle cx="145" cy="202" r="15" fill="#0b0b0e" />
+                  <circle cx="150" cy="196" r="4.5" fill="#ffffff" opacity="0.9" />
+                </g>
+              </g>
+            </g>
+            </g>
+            <g class="happy-eye" style="visibility: hidden">
+              <path d="M118 214 Q145 176 172 214" fill="none" stroke="#ffffff"
+                    stroke-width="13" stroke-linecap="round" />
+            </g>
+          </g>
+          <g id="eyeR" class="eye">
+            <g clip-path="url(#lidWinR)">
+            <g clip-path="url(#clipEyeR)">
+              <rect class="eye-shape" x="222" y="150" width="66" height="104" rx="33" fill="url(#eyeFill)" />
+              <g id="pupilR" class="pupil">
+                <g class="pupil-normal">
+                  <circle cx="255" cy="202" r="15" fill="#0b0b0e" />
+                  <circle cx="260" cy="196" r="4.5" fill="#ffffff" opacity="0.9" />
+                </g>
+              </g>
+            </g>
+            </g>
+            <g class="happy-eye" style="visibility: hidden">
+              <path d="M228 214 Q255 176 282 214" fill="none" stroke="#ffffff"
+                    stroke-width="13" stroke-linecap="round" />
+            </g>
+          </g>
+        </g>
+
+        <g id="closedLines">
+          <!-- Closed-eye line: fades in as the lid fully closes, so a blink reads as a blink -->
+          <path class="closed-line" d="M120 206 Q145 214 170 206" fill="none" stroke="#f2f2f6"
+                stroke-width="6" stroke-linecap="round" opacity="0" />
+          <path class="closed-line" d="M230 206 Q255 214 280 206" fill="none" stroke="#f2f2f6"
+                stroke-width="6" stroke-linecap="round" opacity="0" />
+        </g>
+
+        <!-- Mouth: three morphable states share one anchor -->
+        <g id="mouth" filter="url(#softGlow)">
+          <path id="mouthSmile" d="M176 286 Q200 304 224 286" fill="none" stroke="#e8e8ee"
+                stroke-width="5" stroke-linecap="round" opacity="0.85" />
+          <ellipse id="mouthO" cx="200" cy="292" rx="9" ry="11" fill="none" stroke="#e8e8ee"
+                   stroke-width="5" opacity="0" />
+        </g>
+      </g>
+
+      <!-- Sleep "z z z" -->
+      <g id="zzz" fill="#d8d8e0" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif"
+         font-weight="600" opacity="0">
+        <text class="z" x="318" y="110" font-size="22">z</text>
+        <text class="z" x="340" y="84" font-size="16">z</text>
+        <text class="z" x="356" y="64" font-size="12">z</text>
+      </g>
+    </svg>
+
+    <p class="hint" id="hint">Move your cursor · click me · keys <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> moods · <kbd>T</kbd> theme</p>
+  </main>
+
+  <script src="face.js" type="module" defer></script>
+</body>
+</html>
