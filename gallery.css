@@ -126,6 +126,8 @@ body {
   color: var(--text-3);
   font-size: 13px;
 }
+.foot a { color: var(--text-2); text-decoration: underline; display: inline-block; min-height: 24px; line-height: 24px; }
+.foot a:hover, .foot a:focus-visible { color: var(--text); }
 
 @media (max-width: 960px) { .gallery { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 760px) {
