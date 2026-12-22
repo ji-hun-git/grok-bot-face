@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use Motion UI (grok-bot-face) or its Design Bible, please cite it as below."
+title: "Motion UI — bot face & animated overlays"
+authors:
+  - family-names: Chae
+    given-names: Jihun
+    affiliation: "KAIST Graduate School of Culture Technology"
+    email: chaejihun@kaist.ac.kr
+date-released: 2026-12-09
+version: "0.1.1"
+url: "https://github.com/ji-hun-git/grok-bot-face"
+repository-code: "https://github.com/ji-hun-git/grok-bot-face"
+license: MIT
+keywords:
+  - motion ui
+  - spring physics
+  - accessibility
+  - design system
+  - electron
+  - ai agent ui

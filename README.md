@@ -154,3 +154,42 @@ No third-party code or assets are included.
 ## 📄 License
 
 [MIT](LICENSE) © 2026 Jihun Chae
+
+## Accessibility and motion verification
+
+The repository ships automated verification scripts under `design-bible/tools/` alongside the [Design Bible](design-bible/README.md):
+
+```bash
+node design-bible/tools/contrast.mjs   # checks 67 foreground/background pairs against WCAG AA contrast targets
+node design-bible/tools/springs.mjs    # profiles all 19 spring presets (damping ratio, overshoot, 90% rise & settle times)
+```
+
+See [design-bible/04-accessibility.md](design-bible/04-accessibility.md) and [design-bible/08-review-checklist.md](design-bible/08-review-checklist.md) for focus-ring, target-size, and reduced-motion rules.
+
+## Scope and limitations
+
+- **Static web first, Windows desktop wrapper:** All web components run without a bundler or framework. The Electron packaging configuration in `desktop/package.json` currently targets Windows x64 (NSIS installer and portable `.exe`); macOS and Linux desktop builds are not packaged.
+- **No external runtime dependencies in web overlays:** Audio/telemetry integrations are intentionally decoupled so components can be embedded via `?embed=1` or imported as plain ES modules.
+
+## Contributing, security and citation
+
+- Contributing guide: [CONTRIBUTING.md](CONTRIBUTING.md)
+- Security policy: [SECURITY.md](SECURITY.md)
+- Change history: [CHANGELOG.md](CHANGELOG.md)
+- Citation metadata: [CITATION.cff](CITATION.cff)
+
+```bibtex
+@software{chae2026grokbotface,
+  author  = {Chae, Jihun},
+  title   = {Motion UI --- bot face & animated overlays},
+  year    = {2026},
+  version = {0.1.1},
+  url     = {https://github.com/ji-hun-git/grok-bot-face}
+}
+```
+
+## Related repositories
+
+- [clawmacine](https://github.com/ji-hun-git/clawmacine): projector-first classroom picker and Last Class multiplayer reflection activity.
+- [ai-agent-building-kit](https://github.com/ji-hun-git/ai-agent-building-kit): dependency-free agent harness with `pass^k` evaluation gates.
+- [agent-white-hat](https://github.com/ji-hun-git/agent-white-hat): local scanner and guard for repositories, skills, MCP servers, and packages opened by AI coding agents.
